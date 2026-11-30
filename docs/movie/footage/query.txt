@@ -1,0 +1,8 @@
+Goal: (vulnerable nginx CVE-2026-9999)
+Derived: 1
+Proof:
+(vulnerable nginx CVE-2026-9999)                      by vulnerable#3
+  (instance nginx NIXPackage)                          asserted
+  (dependsOnTransitive nginx openssl)                  by dependsOnTransitive#2
+    (dependsOn nginx openssl)                          asserted
+  (vulnerable openssl CVE-2026-9999)                   asserted

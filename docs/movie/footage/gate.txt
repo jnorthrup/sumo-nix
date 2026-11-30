@@ -1,0 +1,9 @@
+gate: violation — the configuration contradicts system.kif
+(policyViolation "services.postgresql" NoFirewallAllowance) by policyViolation#6
+(declaredService "services.postgresql" "services.postgresql.enable" ) asserted
+(firewallEnabled "networking.firewall.enable" ) asserted
+(serviceListener "services.postgresql" "0.0.0.0" ) by serviceListener#3
+(listenerDeclared "services.postgresql" "0.0.0.0" "services.postgresql.settings.listen_addresses" ) asserted
+(servicePort "services.postgresql" "5432" ) by servicePort#2
+(portInferred "services.postgresql" "5432" "services.postgresql.settings.port" ) asserted
+(firewallTcpOption "networking.firewall.allowedTCPPorts" ) asserted
