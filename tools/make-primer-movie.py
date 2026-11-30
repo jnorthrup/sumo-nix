@@ -547,11 +547,147 @@ def run(cmd):
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
 
 
+def read_srt(path):
+    cues = []
+    for block in Path(path).read_text(encoding="utf-8").strip().split("\n\n"):
+        lines = block.splitlines()
+        if len(lines) < 3:
+            continue
+        a, b = lines[1].split(" --> ")
+        cues.append((srt_seconds(a), srt_seconds(b), " ".join(lines[2:])))
+    return cues
+
+
+def srt_seconds(t):
+    h, m, rest = t.split(":")
+    s, ms = rest.split(",")
+    return int(h) * 3600 + int(m) * 60 + int(s) + int(ms) / 1000
+
+
+def build_site():
+    """Write docs/index.html (GitHub Pages) and the WebVTT captions from the SRT."""
+    cues = read_srt(OUT_DIR / "sumonix-primer.srt")
+    total = cues[-1][1]
+    # Scene start = the cue whose text matches the scene's first sentence, in order.
+    starts, k = [], 0
+    for scene in SCENES:
+        first = re.split(r"(?<=[.!?])\s+", scene["text"].strip())[0]
+        while k < len(cues) and cues[k][2] != first:
+            k += 1
+        starts.append(cues[k][0] if k < len(cues) else total)
+
+    vtt = ["WEBVTT", ""]
+    for a, b, text in cues:
+        vtt += [f"{srt_vtt(a)} --> {srt_vtt(b)}", text, ""]
+    (OUT_DIR / "sumonix-primer.vtt").write_text("\n".join(vtt), encoding="utf-8")
+
+    def mmss(sec):
+        return f"{int(sec // 60)}:{int(sec % 60):02d}"
+
+    chapters, sections = [], []
+    for i, (scene, t0) in enumerate(zip(SCENES, starts)):
+        title = scene["slide"].get("title", scene["id"])
+        chapters.append(f'<li><button type="button" data-t="{t0:.2f}">{mmss(t0)}</button> {html_escape(title)}</li>')
+        sections.append(
+            f'<section id="s{i}"><h3><span class="t">{mmss(t0)}</span> {html_escape(title)}</h3>'
+            f'<p>{html_escape(scene["text"])}</p></section>')
+
+    page = PAGE.format(minutes=f"{total/60:.1f}", chapters="\n".join(chapters),
+                       sections="\n".join(sections))
+    (ROOT / "docs" / "index.html").write_text(page, encoding="utf-8")
+    print(f"wrote docs/index.html and {OUT_DIR / 'sumonix-primer.vtt'} ({total/60:.1f} min, {len(SCENES)} chapters)")
+
+
+def srt_vtt(t):
+    return t.replace(",", ".") if isinstance(t, str) else srt_time(t).replace(",", ".")
+
+
+def html_escape(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+PAGE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sumonix primer</title>
+<meta name="description" content="A narrated primer on sumonix: Nix, ontological inference, proofs, and the NixOS gate.">
+<style>
+:root {{ --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; }}
+@media (prefers-color-scheme: light) {{
+  :root:not([data-theme="dark"]) {{ --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; }}
+}}
+:root[data-theme="light"] {{ --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; }}
+:root[data-theme="dark"] {{ --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; }}
+* {{ box-sizing: border-box; }}
+body {{ margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }}
+main {{ max-width: 960px; margin: 0 auto; padding: 16px; }}
+h1 {{ color: var(--green); font-size: clamp(2rem, 6vw, 3rem); margin: 0.6em 0 0.2em; }}
+h2 {{ color: var(--blue); margin-top: 2em; }}
+h3 {{ margin: 0 0 0.3em; font-size: 1.1rem; }}
+h3 .t {{ color: var(--dim); font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; margin-right: 0.5em; }}
+.lede {{ color: var(--dim); }}
+video {{ width: 100%; height: auto; background:#000; border-radius: 8px; display:block; }}
+ol.chapters {{ list-style: none; padding: 0; columns: 2 280px; }}
+ol.chapters li {{ margin: 0 0 0.4em; break-inside: avoid; }}
+button {{ font: inherit; color: var(--blue); background: var(--panel); border: 1px solid var(--dim); border-radius: 6px; padding: 0 6px; cursor: pointer; font-family: ui-monospace, Menlo, monospace; }}
+section {{ background: var(--panel); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }}
+section p {{ margin: 0; }}
+footer {{ color: var(--dim); font-size: 0.9rem; margin: 3em 0 2em; }}
+code {{ font-family: ui-monospace, Menlo, monospace; }}
+</style>
+</head>
+<body>
+<main>
+<h1>sumonix primer</h1>
+<p class="lede">A narrated primer on Nix, ontological inference, proofs, and the NixOS gate, about {minutes} minutes. The narration is a synthetic voice (Kokoro-82M). Every terminal shot is output captured from a command in this repository.</p>
+
+<video controls preload="metadata" src="movie/sumonix-primer.mp4" poster="" aria-describedby="about">
+  <track kind="captions" src="movie/sumonix-primer.vtt" srclang="en" label="English" default>
+  Your browser cannot play this video. The <a href="movie/sumonix-primer.mp4">MP4 is here</a>, and the <a href="movie/sumonix-primer.srt">captions</a> and <a href="movie/script.md">script</a> are alongside it.
+</video>
+
+<h2>Chapters</h2>
+<ol class="chapters">
+{chapters}
+</ol>
+
+<h2>Script</h2>
+{sections}
+
+<h2>What is not in this video</h2>
+<p>MLIR dialects, TrikeShed, mlnix, the headless mlnixci path and teach mode are not in this checkout. They are named in the notes and the D3M record, and the video labels them as referenced or planned, not shown running. The NixOS container results are as recorded in the container README; they were not re-run for the video.</p>
+
+<footer>
+Made from <code>tools/make-primer-movie.py</code>. Footage: <code>docs/movie/footage/</code>.
+</footer>
+</main>
+<script>
+document.querySelectorAll('button[data-t]').forEach(function (b) {{
+  b.addEventListener('click', function () {{
+    var v = document.querySelector('video');
+    v.currentTime = parseFloat(b.dataset.t);
+    v.play();
+    v.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+  }});
+}});
+</script>
+</body>
+</html>
+"""
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--model-dir", default=os.environ.get("KOKORO_DIR", str(ROOT / ".kokoro")))
     ap.add_argument("--work", default=None, help="scratch directory (default: a temp dir)")
+    ap.add_argument("--site-only", action="store_true",
+                    help="rebuild docs/index.html and the VTT from the existing SRT, without rendering")
     args = ap.parse_args()
+    if args.site_only:
+        build_site()
+        return 0
 
     from kokoro_onnx import Kokoro
 
