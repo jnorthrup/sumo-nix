@@ -57,6 +57,10 @@ FONT_MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
 FOOTAGE = {
     "query": FOOTAGE_DIR / "query.txt",
     "gate": FOOTAGE_DIR / "gate.txt",
+    "rules": FOOTAGE_DIR / "rules.txt",
+    "config": FOOTAGE_DIR / "config.txt",
+    "laziness": FOOTAGE_DIR / "laziness.txt",
+    "proofcheck": FOOTAGE_DIR / "proofcheck.txt",
 }
 
 # ---------------------------------------------------------------------------
@@ -112,6 +116,16 @@ SCENES = [
                 "options a question touches get evaluated. sumo is written in pure Nix, so it inherits this.",
     },
     {
+        "id": "laziness",
+        "slide": {"type": "terminal", "title": "Laziness, on the command line",
+                  "command": "nix eval --impure --expr 'let x = throw \"never forced\"; y = 1 + 1; in y'",
+                  "file": "laziness", "lines": 4,
+                  "note": "x is a thunk that would fail if forced. Only y is needed, so only y is computed."},
+        "text": "Here is laziness on the command line. The expression binds x to a throw, which fails if it is forced, "
+                "and binds y to one plus one. The result is two. The failing binding was never forced, so the error "
+                "never happened. Cheap checks depend on this: a question forces only the values it needs.",
+    },
+    {
         "id": "inference",
         "slide": {"type": "diagram", "title": "Ontological inference, as this project uses it",
                   "nodes": ["declarations and observations", "facts", "Horn rules", "derived facts with proofs", "verdict"],
@@ -122,6 +136,18 @@ SCENES = [
                 "new follows, and records for every derived fact which rule fired and which facts it used. That "
                 "record is the proof. Ontological here means the kinds of thing, such as package, service, or "
                 "listener, are declared in the facts, and a conclusion counts only as far as its proof goes.",
+    },
+    {
+        "id": "rules",
+        "slide": {"type": "terminal", "title": "The rules are short, and universal",
+                  "command": "cat rules.kif   # the four Horn clauses, one per line",
+                  "file": "rules", "lines": 14,
+                  "note": "Variables start with a question mark. Facts differ per machine; rules do not."},
+        "text": "The rules file is short. Each rule is a Horn clause: conditions on the left, one conclusion on the right. "
+                "The first two rules say that a direct dependency is a transitive one, and that transitivity chains. "
+                "The third says a package is vulnerable if one of its transitive dependencies is. The fourth says a "
+                "running service has a policy violation if it is vulnerable to a critical CVE. The question marks mark "
+                "variables. Nothing is special-cased per machine. Rules are universal, and facts are per machine.",
     },
     {
         "id": "proof",
@@ -136,6 +162,40 @@ SCENES = [
                 "running machine. If a fact has no proof, it is not an answer.",
     },
     {
+        "id": "proofcheck",
+        "slide": {"type": "terminal", "title": "Who checks the checker",
+                  "command": "./nix-eval.sh --expr '(import ./proof-check.nix { file = ./proof.kif; })'",
+                  "file": "proofcheck", "lines": 4,
+                  "note": "proof-check.nix shares no code with the engine that produced proof.kif."},
+        "text": "Now the trust question. A proof is only as good as its checker. proof-check.nix is a separate Nix file. "
+                "It takes an exported proof and re-checks its steps itself. On this checkout it re-checks nine steps "
+                "and reports that they pass. The checker shares no code with the engine, so a bug in the engine cannot "
+                "quietly agree with itself.",
+    },
+    {
+        "id": "flakes",
+        "slide": {"type": "bullets", "title": "Flakes and NixOS modules",
+                  "items": ["A flake names its inputs, and flake.lock pins them",
+                            "A NixOS machine is one configuration: modules merged together",
+                            "A module can assert a condition, and a failed assertion stops the build",
+                            "The gate lifts a configuration into facts, then checks them against system.kif"]},
+        "text": "Flakes name the inputs of a Nix project, and the lock file pins them, so the same lock gives the same "
+                "build. A NixOS machine is a configuration: a set of modules, merged together into one result. A module "
+                "can assert a condition, and a failed assertion stops the build. The gate takes a configuration, lifts "
+                "it into facts, and checks those facts against the system's rules.",
+    },
+    {
+        "id": "config",
+        "slide": {"type": "terminal", "title": "The bad configuration, in its three files",
+                  "command": "cat container/nixos/d1-bad.nix and the two modules it imports",
+                  "file": "config", "lines": 22,
+                  "note": "Nothing here is a hand-written fact. The gate derives its facts from these modules."},
+        "text": "This is the bad configuration, in three files. The top file imports two modules. The first forces postgres "
+                "to listen on every address. The second is a firewall that allows no TCP ports at all. Neither file "
+                "states a fact about the machine. The gate derives the facts from the modules, which is why its proof "
+                "names option paths rather than file names.",
+    },
+    {
         "id": "gate",
         "slide": {"type": "terminal", "title": "The NixOS gate refuses a contradicting configuration",
                   "command": "./bin/sumo gate --configuration container/nixos/d1-bad.nix   # exit 1",
@@ -147,6 +207,17 @@ SCENES = [
                 "opens its listener to every address, and the firewall does not allow the port. The gate exits with status "
                 "one, and names the option paths that contradict each other. The image build is gated as well, through a "
                 "module assertion.",
+    },
+    {
+        "id": "roles",
+        "slide": {"type": "bullets", "title": "Discrete roles and joint roles",
+                  "items": ["Discrete: one command answers one question from one set of facts, such as sumo query or sumo gate",
+                            "Joint: a timer lifts observed state on each tick, and the checks run on what it saw",
+                            "Both use the same rules, and both produce the same kind of proof"]},
+        "text": "The pieces of this project play two kinds of role. In a discrete role, one command answers one question "
+                "from one set of facts. sumo query and sumo gate are discrete. In a joint role, several parts cooperate "
+                "over time. The metavisor timer lifts the observed state on each tick, and the drift check and the rogue "
+                "listener check run on what it saw. Both roles use the same rules, and both produce the same kind of proof.",
     },
     {
         "id": "metavisor",
@@ -164,6 +235,16 @@ SCENES = [
                 "top patch rebuilds the system through the same gate. I did not re-run the container for this video, so "
                 "these are the recorded results. The README is also honest about a limit: systemd reports degraded, "
                 "because two kernel mounts fail in a rootless container.",
+    },
+    {
+        "id": "repair",
+        "slide": {"type": "diagram", "title": "Repair is proposed, re-gated, and then a human decides",
+                  "nodes": ["ranked single-option edit", "re-lift the configuration", "re-gate", "human applies"],
+                  "note": "Recorded run: applying the top patch rebuilt the system through the same gate, in about 1.5 minutes."},
+        "text": "Repair is where the loop could act, and it is deliberately held back. sumo repair proposes single-option "
+                "edits, and ranks them. Each candidate is re-lifted and re-gated, so a proposal has to pass the same gate "
+                "as everything else. Then a human applies it. In the recorded run, applying the top patch rebuilt the "
+                "system through the gate, in about a minute and a half.",
     },
     {
         "id": "events",
@@ -221,6 +302,17 @@ SCENES = [
                 "which this video calls mlnixci, is one continuous integration path, where the same gate that runs in a "
                 "terminal also runs on every change. Replacing build tools gradually is part of that plan. It is not shown "
                 "here, and I would not call it done.",
+    },
+    {
+        "id": "induction",
+        "slide": {"type": "bullets", "title": "A forward-looking induction, labelled as a forecast",
+                  "items": ["Observation: every check in this video ends in a proof or a refusal",
+                            "Pattern: where a check can be written as facts and rules, a separate program can re-check it",
+                            "Forecast, not finding: build steps written this way are the candidates for gradual replacement"]},
+        "text": "Here is a small induction, and I will label it as a forecast. In every check in this video, the output is "
+                "a proof or a refusal. Where a check can be written as facts and rules, a separate program can re-check it. "
+                "So the build steps that can be written this way are the natural candidates for gradual replacement. "
+                "That is a forecast. The evidence in this checkout covers the checks, not yet the build steps.",
     },
     {
         "id": "close",

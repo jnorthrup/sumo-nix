@@ -1,0 +1,4 @@
+(=> (and (dependsOn ?a ?b) (dependsOn ?b ?c)) (dependsOnTransitive ?a ?c))
+(=> (dependsOn ?a ?b) (dependsOnTransitive ?a ?b))
+(=> (and (instance ?pkg NIXPackage) (dependsOnTransitive ?pkg ?dep) (vulnerable ?dep ?cve)) (vulnerable ?pkg ?cve))
+(=> (and (vulnerable ?pkg ?cve) (severity ?cve critical) (instance ?pkg NIXService) (serviceState ?pkg running)) (policyViolation ?pkg NoCriticalRunningCVE))

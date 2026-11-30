@@ -1,0 +1,21 @@
+# container/nixos/d1-bad.nix
+{ ... }:
+{
+  imports = [ ./postgres-wildcard.nix ./d1-bad-firewall.nix ];
+}
+# container/nixos/postgres-wildcard.nix
+{ lib, ... }:
+{
+  services.postgresql = {
+    enable = true;
+    settings.listen_addresses = lib.mkForce "0.0.0.0";
+  };
+}
+# container/nixos/d1-bad-firewall.nix
+{ lib, ... }:
+{
+  networking.firewall = {
+    enable = true;
+    allowedTCPPorts = lib.mkForce [ ];
+  };
+}
