@@ -188,7 +188,7 @@ SCENES = [
         "id": "config",
         "slide": {"type": "terminal", "title": "The bad configuration, in its three files",
                   "command": "cat container/nixos/d1-bad.nix and the two modules it imports",
-                  "file": "config", "lines": 22,
+                  "file": "config", "lines": 9,
                   "note": "Nothing here is a hand-written fact. The gate derives its facts from these modules."},
         "text": "This is the bad configuration, in three files. The top file imports two modules. The first forces postgres "
                 "to listen on every address. The second is a firewall that allows no TCP ports at all. Neither file "
