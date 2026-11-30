@@ -1,0 +1,319 @@
+1
+00:00:00,000 --> 00:00:00,571
+sumonix.
+
+2
+00:00:00,571 --> 00:00:05,067
+A primer on proofs, Nix, and a NixOS system that checks itself.
+
+3
+00:00:05,067 --> 00:00:14,059
+This video is narrated by a synthetic voice, and every terminal line on screen was captured from a command in this repository.
+
+4
+00:00:16,159 --> 00:00:17,445
+We will go in order.
+
+5
+00:00:17,445 --> 00:00:20,274
+First, what Nix is, in the minimum you need.
+
+6
+00:00:20,274 --> 00:00:26,512
+Then ontological inference, which is the part of this project that answers questions with proofs.
+
+7
+00:00:26,512 --> 00:00:31,013
+Then the NixOS gate, and the live loop that watches a running machine.
+
+8
+00:00:31,013 --> 00:00:36,351
+After that, the parts that exist only as plans, or as records from another machine.
+
+9
+00:00:36,351 --> 00:00:38,601
+I will say which is which as we go.
+
+10
+00:00:40,701 --> 00:00:43,032
+Nix describes software as expressions.
+
+11
+00:00:43,032 --> 00:00:51,006
+A package is a function of its inputs, and its result is stored under a path whose name is a hash of everything that went into it.
+
+12
+00:00:51,006 --> 00:00:52,479
+That place is the store.
+
+13
+00:00:52,479 --> 00:01:00,391
+Two builds with the same inputs get the same path, so you can ask whether two machines hold the same software by comparing names.
+
+14
+00:01:00,391 --> 00:01:02,538
+You never edit a file in the store.
+
+15
+00:01:02,538 --> 00:01:05,789
+You write a new expression, and Nix makes a new path.
+
+16
+00:01:07,889 --> 00:01:08,661
+Nix is lazy.
+
+17
+00:01:08,661 --> 00:01:12,007
+When you write a value, Nix does not compute it yet.
+
+18
+00:01:12,007 --> 00:01:20,629
+It records a thunk, which is a promise that says how to compute the value, and forces that thunk only when something needs the answer.
+
+19
+00:01:20,629 --> 00:01:25,583
+That is why a configuration with thousands of options can be checked cheaply.
+
+20
+00:01:25,583 --> 00:01:28,801
+Only the options a question touches get evaluated.
+
+21
+00:01:28,801 --> 00:01:31,953
+sumo is written in pure Nix, so it inherits this.
+
+22
+00:01:34,053 --> 00:01:37,956
+sumonix turns declarations and observations into facts.
+
+23
+00:01:37,956 --> 00:01:39,943
+A fact is a small statement.
+
+24
+00:01:39,943 --> 00:01:47,040
+For example: nginx is a package, nginx depends on openssl, and openssl is vulnerable to a named CVE.
+
+25
+00:01:47,040 --> 00:01:52,007
+Rules are Horn clauses: if these facts hold, then this new fact holds.
+
+26
+00:01:52,007 --> 00:02:01,090
+The engine applies rules until nothing new follows, and records for every derived fact which rule fired and which facts it used.
+
+27
+00:02:01,090 --> 00:02:02,864
+That record is the proof.
+
+28
+00:02:02,864 --> 00:02:14,431
+Ontological here means the kinds of thing, such as package, service, or listener, are declared in the facts, and a conclusion counts only as far as its proof goes.
+
+29
+00:02:16,531 --> 00:02:20,167
+Here is a real query, run from this checkout.
+
+30
+00:02:20,167 --> 00:02:24,529
+The goal is that nginx is vulnerable to CVE-2026-9999.
+
+31
+00:02:24,529 --> 00:02:26,306
+The engine derives it.
+
+32
+00:02:26,306 --> 00:02:28,729
+Read the tree from the bottom.
+
+33
+00:02:28,729 --> 00:02:36,323
+Some facts are asserted: nginx is a package, it depends on openssl, and openssl is vulnerable.
+
+34
+00:02:36,323 --> 00:02:42,220
+The fact that nginx depends on openssl transitively is derived by a rule.
+
+35
+00:02:42,220 --> 00:02:49,814
+These facts are fixtures, the curated scenario the demo uses, not a scan of a running machine.
+
+36
+00:02:49,814 --> 00:02:53,368
+If a fact has no proof, it is not an answer.
+
+37
+00:02:55,468 --> 00:03:00,477
+Flakes pin the inputs of a Nix project, so one lock file gives one build.
+
+38
+00:03:00,477 --> 00:03:05,350
+In NixOS, a whole machine is one configuration, assembled from modules.
+
+39
+00:03:05,350 --> 00:03:11,938
+The gate reads a configuration, lifts it into facts, and checks them against the system's rules.
+
+40
+00:03:11,938 --> 00:03:15,231
+The configuration on screen is deliberately bad.
+
+41
+00:03:15,231 --> 00:03:22,025
+It enables postgres, opens its listener to every address, and the firewall does not allow the port.
+
+42
+00:03:22,025 --> 00:03:27,927
+The gate exits with status one, and names the option paths that contradict each other.
+
+43
+00:03:27,927 --> 00:03:32,113
+The image build is gated as well, through a module assertion.
+
+44
+00:03:34,213 --> 00:03:40,574
+The live loop runs inside a real NixOS system under Podman, with systemd as process one.
+
+45
+00:03:40,574 --> 00:03:43,538
+The container README records five scenes.
+
+46
+00:03:43,538 --> 00:03:45,562
+A gate refuses a bad module.
+
+47
+00:03:45,562 --> 00:03:49,754
+Stopping postgres is seen as drift on the next timer tick.
+
+48
+00:03:49,754 --> 00:03:55,465
+A process listening on port 9999 is reported as a rogue listener, with a proof.
+
+49
+00:03:55,465 --> 00:04:02,983
+Repair ranks single-option edits, and each candidate is re-lifted and re-gated before anyone applies it.
+
+50
+00:04:02,983 --> 00:04:07,682
+Applying the top patch rebuilds the system through the same gate.
+
+51
+00:04:07,682 --> 00:04:13,537
+I did not re-run the container for this video, so these are the recorded results.
+
+52
+00:04:13,537 --> 00:04:22,356
+The README is also honest about a limit: systemd reports degraded, because two kernel mounts fail in a rootless container.
+
+53
+00:04:24,456 --> 00:04:29,670
+Each metavisor tick writes its findings to a log of events, one JSON object per line.
+
+54
+00:04:29,670 --> 00:04:39,361
+That log is the raw material for what the project calls a tracing ontology, a shared vocabulary for events, so a machine can read a trace as well as a person.
+
+55
+00:04:39,361 --> 00:04:46,968
+Teach mode is the planned step where a person confirms or rejects inferred events, and those confirmations curate the rules.
+
+56
+00:04:46,968 --> 00:04:49,728
+I could not find teach mode in this checkout.
+
+57
+00:04:49,728 --> 00:04:51,997
+It is a direction, not a feature yet.
+
+58
+00:04:54,097 --> 00:04:55,846
+Oversight has three layers.
+
+59
+00:04:55,846 --> 00:05:04,137
+A separate proof checker re-runs each certificate and rejects tampering, and it shares no code with the engine that produced it.
+
+60
+00:05:04,137 --> 00:05:07,440
+The gate stops a build that contradicts the policy.
+
+61
+00:05:07,440 --> 00:05:10,549
+Repairs are proposals, and a human applies them.
+
+62
+00:05:10,549 --> 00:05:17,415
+The README states that no language model is in the reasoning path, and that the test suite evaluates only.
+
+63
+00:05:19,515 --> 00:05:26,874
+MLIR is a compiler framework built from dialects, which are sets of typed operations at a chosen level.
+
+64
+00:05:26,874 --> 00:05:38,093
+The notes describe build steps, such as turning a configuration into a derivation, becoming operations that lower to simpler ones, with each lowering traced.
+
+65
+00:05:38,093 --> 00:05:43,166
+I found no MLIR dialect code in this checkout, so I am not showing one.
+
+66
+00:05:43,166 --> 00:05:49,382
+The D3M record of 22 November describes mlnix, a Nix built from the mlir-nix work tree.
+
+67
+00:05:49,382 --> 00:05:57,886
+On one Mac it passed 22 of 27 tests, and the five that failed needed a nixpkgs channel that was not on the search path.
+
+68
+00:05:57,886 --> 00:06:01,744
+The public repository is named autonull slash sumonix.
+
+69
+00:06:01,744 --> 00:06:05,674
+This checkout's branch is claude slash gifted-einstein.
+
+70
+00:06:07,774 --> 00:06:10,500
+sumo and metavisor can run without a screen.
+
+71
+00:06:10,500 --> 00:06:15,331
+Their commands print JSON when asked, and the tests evaluate without building.
+
+72
+00:06:15,331 --> 00:06:18,614
+The repository's agents file says builds are CI-only.
+
+73
+00:06:18,614 --> 00:06:28,959
+The plan the notes describe, which this video calls mlnixci, is one continuous integration path, where the same gate that runs in a terminal also runs on every change.
+
+74
+00:06:28,959 --> 00:06:32,242
+Replacing build tools gradually is part of that plan.
+
+75
+00:06:32,242 --> 00:06:35,401
+It is not shown here, and I would not call it done.
+
+76
+00:06:37,501 --> 00:06:45,955
+So, what is proven today: a proof engine, checked by an independent checker, and a gate that refuses contradicting NixOS configurations.
+
+77
+00:06:45,955 --> 00:06:50,121
+The container loop observed and repaired drift on its recorded run.
+
+78
+00:06:50,121 --> 00:06:57,705
+What is planned: teach mode, MLIR-level dialects, headless continuous integration, and gradual replacement of build tools.
+
+79
+00:06:57,705 --> 00:07:02,927
+Each planned item has a name in the notes, and none of them appears as footage here.
+
+80
+00:07:02,927 --> 00:07:03,549
+Thank you.
