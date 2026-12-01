@@ -4,43 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>nix-sumo-primer</title>
-<meta name="description" content="A narrated primer on sumonix: Nix, ontological inference, proofs, and the NixOS gate.">
+<meta name="description" content="A narrated primer on sumonix: Nix, ontological inference, proofs, and the NixOS gate, with the recorded demos and the project's docs.">
 <style>
-:root { --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; }
+:root { --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; --line:#30363d; }
 @media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) { --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; }
+  :root:not([data-theme="dark"]) { --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; --line:#d0d7de; }
 }
-:root[data-theme="light"] { --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; }
-:root[data-theme="dark"] { --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; }
+:root[data-theme="light"] { --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; --line:#d0d7de; }
+:root[data-theme="dark"] { --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; --line:#30363d; }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
 body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-main { max-width: 960px; margin: 0 auto; padding: 16px; }
-h1 { color: var(--green); font-size: clamp(2rem, 6vw, 3rem); margin: 0.6em 0 0.2em; }
-h2 { color: var(--blue); margin-top: 2em; }
-h3 { margin: 0 0 0.3em; font-size: 1.1rem; }
+a { color: var(--blue); }
+nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+nav .in { max-width: 1040px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; }
+nav .brand { color: var(--green); font-weight: 700; margin-right: auto; font-family: ui-monospace, Menlo, monospace; }
+nav a { text-decoration: none; color: var(--dim); }
+nav a:hover { color: var(--fg); }
+main { max-width: 1040px; margin: 0 auto; padding: 16px; }
+h1 { color: var(--green); font-size: clamp(2rem, 6vw, 3.2rem); margin: 0.5em 0 0.2em; line-height: 1.1; }
+h2 { color: var(--blue); margin: 2.2em 0 0.5em; scroll-margin-top: 56px; }
+h3 { margin: 0 0 0.3em; font-size: 1.05rem; }
 h3 .t { color: var(--dim); font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; margin-right: 0.5em; }
-.lede { color: var(--dim); }
+.lede { color: var(--dim); font-size: 1.1rem; max-width: 46em; }
 video { width: 100%; height: auto; background:#000; border-radius: 8px; display:block; }
+img { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); display: block; }
+figure { margin: 0 0 20px; }
+figcaption { color: var(--dim); font-size: 0.92rem; margin-top: 6px; }
 ol.chapters { list-style: none; padding: 0; columns: 2 280px; }
 ol.chapters li { margin: 0 0 0.4em; break-inside: avoid; }
-button { font: inherit; color: var(--blue); background: var(--panel); border: 1px solid var(--dim); border-radius: 6px; padding: 0 6px; cursor: pointer; font-family: ui-monospace, Menlo, monospace; }
-section { background: var(--panel); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }
-section p { margin: 0; }
-footer { color: var(--dim); font-size: 0.9rem; margin: 3em 0 2em; }
+button { font: inherit; color: var(--blue); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; cursor: pointer; font-family: ui-monospace, Menlo, monospace; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }
+.card a.t { font-weight: 600; text-decoration: none; }
+.card p { margin: 4px 0 0; color: var(--dim); font-size: 0.95rem; }
+.scene { background: var(--panel); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }
+.scene p { margin: 0; }
+details > summary { cursor: pointer; color: var(--blue); }
+footer { color: var(--dim); font-size: 0.9rem; margin: 3em 0 2em; border-top: 1px solid var(--line); padding-top: 12px; }
 code { font-family: ui-monospace, Menlo, monospace; }
 </style>
 </head>
 <body>
+<nav><div class="in">
+<span class="brand">nix-sumo-primer</span>
+<a href="#primer">Primer</a>
+<a href="#chapters">Chapters</a>
+<a href="#run">See it run</a>
+<a href="#read">Read more</a>
+<a href="#script">Script</a>
+<a href="#limits">Limits</a>
+</div></nav>
 <main>
+<section id="primer">
 <h1>nix-sumo-primer</h1>
-<p class="lede">A narrated primer on Nix, ontological inference, proofs, and the NixOS gate, about 10.6 minutes. The narration is a synthetic voice (Kokoro-82M). Every terminal shot is output captured from a command in this repository.</p>
-
-<video controls preload="metadata" src="movie/nix-sumo-primer.mp4" poster="" aria-describedby="about">
+<p class="lede">A narrated primer, about 10.6 minutes, on Nix, ontological inference, proofs, and the NixOS gate in sumonix. The narration is a synthetic voice (Kokoro-82M). Every terminal shot is output captured from a command in this repository.</p>
+<video controls preload="metadata" src="movie/nix-sumo-primer.mp4" aria-label="nix-sumo-primer, narrated video">
   <track kind="captions" src="movie/nix-sumo-primer.vtt" srclang="en" label="English" default>
   Your browser cannot play this video. The <a href="movie/nix-sumo-primer.mp4">MP4 is here</a>, and the <a href="movie/nix-sumo-primer.srt">captions</a> and <a href="movie/script.md">script</a> are alongside it.
 </video>
+</section>
 
-<h2>Chapters</h2>
+<h2 id="chapters">Chapters</h2>
 <ol class="chapters">
 <li><button type="button" data-t="0.00">0:00</button> sumonix</li>
 <li><button type="button" data-t="16.16">0:16</button> What we will cover</li>
@@ -65,34 +90,58 @@ code { font-family: ui-monospace, Menlo, monospace; }
 <li><button type="button" data-t="610.69">10:10</button> What is proven, and what is planned</li>
 </ol>
 
-<h2>Script</h2>
-<section id="s0"><h3><span class="t">0:00</span> sumonix</h3><p>sumonix. A primer on proofs, Nix, and a NixOS system that checks itself. This video is narrated by a synthetic voice, and every terminal line on screen was captured from a command in this repository.</p></section>
-<section id="s1"><h3><span class="t">0:16</span> What we will cover</h3><p>We will go in order. First, what Nix is, in the minimum you need. Then ontological inference, which is the part of this project that answers questions with proofs. Then the NixOS gate, and the live loop that watches a running machine. After that, the parts that exist only as plans, or as records from another machine. I will say which is which as we go.</p></section>
-<section id="s2"><h3><span class="t">0:40</span> Nix in one minute</h3><p>Nix describes software as expressions. A package is a function of its inputs, and its result is stored under a path whose name is a hash of everything that went into it. That place is the store. Two builds with the same inputs get the same path, so you can ask whether two machines hold the same software by comparing names. You never edit a file in the store. You write a new expression, and Nix makes a new path.</p></section>
-<section id="s3"><h3><span class="t">1:07</span> Thunks: a value is a promise until something needs it</h3><p>Nix is lazy. When you write a value, Nix does not compute it yet. It records a thunk, which is a promise that says how to compute the value, and forces that thunk only when something needs the answer. That is why a configuration with thousands of options can be checked cheaply. Only the options a question touches get evaluated. sumo is written in pure Nix, so it inherits this.</p></section>
-<section id="s4"><h3><span class="t">1:34</span> Laziness, on the command line</h3><p>Here is laziness on the command line. The expression binds x to a throw, which fails if it is forced, and binds y to one plus one. The result is two. The failing binding was never forced, so the error never happened. Cheap checks depend on this: a question forces only the values it needs.</p></section>
-<section id="s5"><h3><span class="t">1:55</span> Ontological inference, as this project uses it</h3><p>sumonix turns declarations and observations into facts. A fact is a small statement. For example: nginx is a package, nginx depends on openssl, and openssl is vulnerable to a named CVE. Rules are Horn clauses: if these facts hold, then this new fact holds. The engine applies rules until nothing new follows, and records for every derived fact which rule fired and which facts it used. That record is the proof. Ontological here means the kinds of thing, such as package, service, or listener, are declared in the facts, and a conclusion counts only as far as its proof goes.</p></section>
-<section id="s6"><h3><span class="t">2:38</span> The rules are short, and universal</h3><p>The rules file is short. Each rule is a Horn clause: conditions on the left, one conclusion on the right. The first two rules say that a direct dependency is a transitive one, and that transitivity chains. The third says a package is vulnerable if one of its transitive dependencies is. The fourth says a running service has a policy violation if it is vulnerable to a critical CVE. The question marks mark variables. Nothing is special-cased per machine. Rules are universal, and facts are per machine.</p></section>
-<section id="s7"><h3><span class="t">3:14</span> A real proof, from this checkout</h3><p>Here is a real query, run from this checkout. The goal is that nginx is vulnerable to CVE-2026-9999. The engine derives it. Read the tree from the bottom. Some facts are asserted: nginx is a package, it depends on openssl, and openssl is vulnerable. The fact that nginx depends on openssl transitively is derived by a rule. These facts are fixtures, the curated scenario the demo uses, not a scan of a running machine. If a fact has no proof, it is not an answer.</p></section>
-<section id="s8"><h3><span class="t">3:53</span> Who checks the checker</h3><p>Now the trust question. A proof is only as good as its checker. proof-check.nix is a separate Nix file. It takes an exported proof and re-checks its steps itself. On this checkout it re-checks nine steps and reports that they pass. The checker shares no code with the engine, so a bug in the engine cannot quietly agree with itself.</p></section>
-<section id="s9"><h3><span class="t">4:16</span> Flakes and NixOS modules</h3><p>Flakes name the inputs of a Nix project, and the lock file pins them, so the same lock gives the same build. A NixOS machine is a configuration: a set of modules, merged together into one result. A module can assert a condition, and a failed assertion stops the build. The gate takes a configuration, lifts it into facts, and checks those facts against the system's rules.</p></section>
-<section id="s10"><h3><span class="t">4:43</span> The bad configuration, in its three files</h3><p>This is the bad configuration, in three files. The top file imports two modules. The first forces postgres to listen on every address. The second is a firewall that allows no TCP ports at all. Neither file states a fact about the machine. The gate derives the facts from the modules, which is why its proof names option paths rather than file names.</p></section>
-<section id="s11"><h3><span class="t">5:08</span> The NixOS gate refuses a contradicting configuration</h3><p>Flakes pin the inputs of a Nix project, so one lock file gives one build. In NixOS, a whole machine is one configuration, assembled from modules. The gate reads a configuration, lifts it into facts, and checks them against the system's rules. The configuration on screen is deliberately bad. It enables postgres, opens its listener to every address, and the firewall does not allow the port. The gate exits with status one, and names the option paths that contradict each other. The image build is gated as well, through a module assertion.</p></section>
-<section id="s12"><h3><span class="t">5:47</span> Discrete roles and joint roles</h3><p>The pieces of this project play two kinds of role. In a discrete role, one command answers one question from one set of facts. sumo query and sumo gate are discrete. In a joint role, several parts cooperate over time. The metavisor timer lifts the observed state on each tick, and the drift check and the rogue listener check run on what it saw. Both roles use the same rules, and both produce the same kind of proof.</p></section>
-<section id="s13"><h3><span class="t">6:15</span> The metavisor live loop, as recorded in the container README</h3><p>The live loop runs inside a real NixOS system under Podman, with systemd as process one. The container README records five scenes. A gate refuses a bad module. Stopping postgres is seen as drift on the next timer tick. A process listening on port 9999 is reported as a rogue listener, with a proof. Repair ranks single-option edits, and each candidate is re-lifted and re-gated before anyone applies it. Applying the top patch rebuilds the system through the same gate. I did not re-run the container for this video, so these are the recorded results. The README is also honest about a limit: systemd reports degraded, because two kernel mounts fail in a rootless container.</p></section>
-<section id="s14"><h3><span class="t">7:05</span> Repair is proposed, re-gated, and then a human decides</h3><p>Repair is where the loop could act, and it is deliberately held back. sumo repair proposes single-option edits, and ranks them. Each candidate is re-lifted and re-gated, so a proposal has to pass the same gate as everything else. Then a human applies it. In the recorded run, applying the top patch rebuilt the system through the gate, in about a minute and a half.</p></section>
-<section id="s15"><h3><span class="t">7:30</span> Events, tracing, and teach mode</h3><p>Each metavisor tick writes its findings to a log of events, one JSON object per line. That log is the raw material for what the project calls a tracing ontology, a shared vocabulary for events, so a machine can read a trace as well as a person. Teach mode is the planned step where a person confirms or rejects inferred events, and those confirmations curate the rules. I could not find teach mode in this checkout. It is a direction, not a feature yet.</p></section>
-<section id="s16"><h3><span class="t">8:00</span> Oversight in three layers</h3><p>Oversight has three layers. A separate proof checker re-runs each certificate and rejects tampering, and it shares no code with the engine that produced it. The gate stops a build that contradicts the policy. Repairs are proposals, and a human applies them. The README states that no language model is in the reasoning path, and that the test suite evaluates only.</p></section>
-<section id="s17"><h3><span class="t">8:25</span> What is here, and what is only referenced</h3><p>MLIR is a compiler framework built from dialects, which are sets of typed operations at a chosen level. The notes describe build steps, such as turning a configuration into a derivation, becoming operations that lower to simpler ones, with each lowering traced. I found no MLIR dialect code in this checkout, so I am not showing one. The D3M record of 22 November describes mlnix, a Nix built from the mlir-nix work tree. On one Mac it passed 22 of 27 tests, and the five that failed needed a nixpkgs channel that was not on the search path. The public repository is named autonull slash sumonix. This checkout's branch is claude slash gifted-einstein.</p></section>
-<section id="s18"><h3><span class="t">9:14</span> Headless checks, and the plan for mlnixci</h3><p>sumo and metavisor can run without a screen. Their commands print JSON when asked, and the tests evaluate without building. The repository's agents file says builds are CI-only. The plan the notes describe, which this video calls mlnixci, is one continuous integration path, where the same gate that runs in a terminal also runs on every change. Replacing build tools gradually is part of that plan. It is not shown here, and I would not call it done.</p></section>
-<section id="s19"><h3><span class="t">9:43</span> A forward-looking induction, labelled as a forecast</h3><p>Here is a small induction, and I will label it as a forecast. In every check in this video, the output is a proof or a refusal. Where a check can be written as facts and rules, a separate program can re-check it. So the build steps that can be written this way are the natural candidates for gradual replacement. That is a forecast. The evidence in this checkout covers the checks, not yet the build steps.</p></section>
-<section id="s20"><h3><span class="t">10:10</span> What is proven, and what is planned</h3><p>So, what is proven today: a proof engine, checked by an independent checker, and a gate that refuses contradicting NixOS configurations. The container loop observed and repaired drift on its recorded run. What is planned: teach mode, MLIR-level dialects, headless continuous integration, and gradual replacement of build tools. Each planned item has a name in the notes, and none of them appears as footage here. Thank you.</p></section>
+<h2 id="run">See it run</h2>
+<p class="lede">Recorded from the repository's own tools, so the video's claims can be checked against the real output.</p>
+<figure>
+  <img src="demo/tour.gif" alt="sumo walkthrough: live facts from the host, the fixture scenario and its proof, the capability atlas, what-if flips, the policy gate refusing the build, an independent proof check, and the dashboard">
+  <figcaption>The tour from <code>tools/tour.sh</code>: facts, a proof, the capability atlas, what-if flips, the gate refusing a build, an independent proof check, and the dashboard.</figcaption>
+</figure>
+<figure>
+  <img src="demo/dashboard.png" alt="The sumo terminal dashboard">
+  <figcaption>The terminal dashboard, rendered by <code>tools/shot.sh</code>.</figcaption>
+</figure>
+<p>Raw asciinema recordings: <a href="demo/tour.cast">tour.cast</a> and <a href="demo/metavisor-tour.cast">metavisor-tour.cast</a>.</p>
 
-<h2>What is not in this video</h2>
+<h2 id="read">Read more</h2>
+<div class="grid">
+  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/pick-your-ai-os.md">Pick Your AI OS</a><p>One idea: keep a project's knowledge the way NixOS keeps a computer. Declared in files, pinned by hash, checked before it takes effect.</p></div>
+  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/README.md">README</a><p>Quick start, architecture, the CLI cheatsheet, extensions and coverage.</p></div>
+  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/container/README.md">The NixOS container harness</a><p>A real NixOS system under Podman, and what its metavisor scenes verified.</p></div>
+  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/AGENTS.md">AGENTS.md</a><p>How to develop the repo: the two store mechanisms and why they must not be mixed.</p></div>
+  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/d3m/2026-11-22.md">D3M record, 22 November</a><p>The merge record that mentions mlnix and the five tests that need a nixpkgs channel. Earlier records: <a href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/d3m/2026-11-17.md">17 Nov</a>, <a href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/d3m/2026-11-19.md">19 Nov</a>.</p></div>
+</div>
+
+<h2 id="script">Script</h2>
+<details>
+<summary>Show the full narration, scene by scene</summary>
+<div class="scene" id="s0"><h3><span class="t">0:00</span> sumonix</h3><p>sumonix. A primer on proofs, Nix, and a NixOS system that checks itself. This video is narrated by a synthetic voice, and every terminal line on screen was captured from a command in this repository.</p></div>
+<div class="scene" id="s1"><h3><span class="t">0:16</span> What we will cover</h3><p>We will go in order. First, what Nix is, in the minimum you need. Then ontological inference, which is the part of this project that answers questions with proofs. Then the NixOS gate, and the live loop that watches a running machine. After that, the parts that exist only as plans, or as records from another machine. I will say which is which as we go.</p></div>
+<div class="scene" id="s2"><h3><span class="t">0:40</span> Nix in one minute</h3><p>Nix describes software as expressions. A package is a function of its inputs, and its result is stored under a path whose name is a hash of everything that went into it. That place is the store. Two builds with the same inputs get the same path, so you can ask whether two machines hold the same software by comparing names. You never edit a file in the store. You write a new expression, and Nix makes a new path.</p></div>
+<div class="scene" id="s3"><h3><span class="t">1:07</span> Thunks: a value is a promise until something needs it</h3><p>Nix is lazy. When you write a value, Nix does not compute it yet. It records a thunk, which is a promise that says how to compute the value, and forces that thunk only when something needs the answer. That is why a configuration with thousands of options can be checked cheaply. Only the options a question touches get evaluated. sumo is written in pure Nix, so it inherits this.</p></div>
+<div class="scene" id="s4"><h3><span class="t">1:34</span> Laziness, on the command line</h3><p>Here is laziness on the command line. The expression binds x to a throw, which fails if it is forced, and binds y to one plus one. The result is two. The failing binding was never forced, so the error never happened. Cheap checks depend on this: a question forces only the values it needs.</p></div>
+<div class="scene" id="s5"><h3><span class="t">1:55</span> Ontological inference, as this project uses it</h3><p>sumonix turns declarations and observations into facts. A fact is a small statement. For example: nginx is a package, nginx depends on openssl, and openssl is vulnerable to a named CVE. Rules are Horn clauses: if these facts hold, then this new fact holds. The engine applies rules until nothing new follows, and records for every derived fact which rule fired and which facts it used. That record is the proof. Ontological here means the kinds of thing, such as package, service, or listener, are declared in the facts, and a conclusion counts only as far as its proof goes.</p></div>
+<div class="scene" id="s6"><h3><span class="t">2:38</span> The rules are short, and universal</h3><p>The rules file is short. Each rule is a Horn clause: conditions on the left, one conclusion on the right. The first two rules say that a direct dependency is a transitive one, and that transitivity chains. The third says a package is vulnerable if one of its transitive dependencies is. The fourth says a running service has a policy violation if it is vulnerable to a critical CVE. The question marks mark variables. Nothing is special-cased per machine. Rules are universal, and facts are per machine.</p></div>
+<div class="scene" id="s7"><h3><span class="t">3:14</span> A real proof, from this checkout</h3><p>Here is a real query, run from this checkout. The goal is that nginx is vulnerable to CVE-2026-9999. The engine derives it. Read the tree from the bottom. Some facts are asserted: nginx is a package, it depends on openssl, and openssl is vulnerable. The fact that nginx depends on openssl transitively is derived by a rule. These facts are fixtures, the curated scenario the demo uses, not a scan of a running machine. If a fact has no proof, it is not an answer.</p></div>
+<div class="scene" id="s8"><h3><span class="t">3:53</span> Who checks the checker</h3><p>Now the trust question. A proof is only as good as its checker. proof-check.nix is a separate Nix file. It takes an exported proof and re-checks its steps itself. On this checkout it re-checks nine steps and reports that they pass. The checker shares no code with the engine, so a bug in the engine cannot quietly agree with itself.</p></div>
+<div class="scene" id="s9"><h3><span class="t">4:16</span> Flakes and NixOS modules</h3><p>Flakes name the inputs of a Nix project, and the lock file pins them, so the same lock gives the same build. A NixOS machine is a configuration: a set of modules, merged together into one result. A module can assert a condition, and a failed assertion stops the build. The gate takes a configuration, lifts it into facts, and checks those facts against the system's rules.</p></div>
+<div class="scene" id="s10"><h3><span class="t">4:43</span> The bad configuration, in its three files</h3><p>This is the bad configuration, in three files. The top file imports two modules. The first forces postgres to listen on every address. The second is a firewall that allows no TCP ports at all. Neither file states a fact about the machine. The gate derives the facts from the modules, which is why its proof names option paths rather than file names.</p></div>
+<div class="scene" id="s11"><h3><span class="t">5:08</span> The NixOS gate refuses a contradicting configuration</h3><p>Flakes pin the inputs of a Nix project, so one lock file gives one build. In NixOS, a whole machine is one configuration, assembled from modules. The gate reads a configuration, lifts it into facts, and checks them against the system's rules. The configuration on screen is deliberately bad. It enables postgres, opens its listener to every address, and the firewall does not allow the port. The gate exits with status one, and names the option paths that contradict each other. The image build is gated as well, through a module assertion.</p></div>
+<div class="scene" id="s12"><h3><span class="t">5:47</span> Discrete roles and joint roles</h3><p>The pieces of this project play two kinds of role. In a discrete role, one command answers one question from one set of facts. sumo query and sumo gate are discrete. In a joint role, several parts cooperate over time. The metavisor timer lifts the observed state on each tick, and the drift check and the rogue listener check run on what it saw. Both roles use the same rules, and both produce the same kind of proof.</p></div>
+<div class="scene" id="s13"><h3><span class="t">6:15</span> The metavisor live loop, as recorded in the container README</h3><p>The live loop runs inside a real NixOS system under Podman, with systemd as process one. The container README records five scenes. A gate refuses a bad module. Stopping postgres is seen as drift on the next timer tick. A process listening on port 9999 is reported as a rogue listener, with a proof. Repair ranks single-option edits, and each candidate is re-lifted and re-gated before anyone applies it. Applying the top patch rebuilds the system through the same gate. I did not re-run the container for this video, so these are the recorded results. The README is also honest about a limit: systemd reports degraded, because two kernel mounts fail in a rootless container.</p></div>
+<div class="scene" id="s14"><h3><span class="t">7:05</span> Repair is proposed, re-gated, and then a human decides</h3><p>Repair is where the loop could act, and it is deliberately held back. sumo repair proposes single-option edits, and ranks them. Each candidate is re-lifted and re-gated, so a proposal has to pass the same gate as everything else. Then a human applies it. In the recorded run, applying the top patch rebuilt the system through the gate, in about a minute and a half.</p></div>
+<div class="scene" id="s15"><h3><span class="t">7:30</span> Events, tracing, and teach mode</h3><p>Each metavisor tick writes its findings to a log of events, one JSON object per line. That log is the raw material for what the project calls a tracing ontology, a shared vocabulary for events, so a machine can read a trace as well as a person. Teach mode is the planned step where a person confirms or rejects inferred events, and those confirmations curate the rules. I could not find teach mode in this checkout. It is a direction, not a feature yet.</p></div>
+<div class="scene" id="s16"><h3><span class="t">8:00</span> Oversight in three layers</h3><p>Oversight has three layers. A separate proof checker re-runs each certificate and rejects tampering, and it shares no code with the engine that produced it. The gate stops a build that contradicts the policy. Repairs are proposals, and a human applies them. The README states that no language model is in the reasoning path, and that the test suite evaluates only.</p></div>
+<div class="scene" id="s17"><h3><span class="t">8:25</span> What is here, and what is only referenced</h3><p>MLIR is a compiler framework built from dialects, which are sets of typed operations at a chosen level. The notes describe build steps, such as turning a configuration into a derivation, becoming operations that lower to simpler ones, with each lowering traced. I found no MLIR dialect code in this checkout, so I am not showing one. The D3M record of 22 November describes mlnix, a Nix built from the mlir-nix work tree. On one Mac it passed 22 of 27 tests, and the five that failed needed a nixpkgs channel that was not on the search path. The public repository is named autonull slash sumonix. This checkout's branch is claude slash gifted-einstein.</p></div>
+<div class="scene" id="s18"><h3><span class="t">9:14</span> Headless checks, and the plan for mlnixci</h3><p>sumo and metavisor can run without a screen. Their commands print JSON when asked, and the tests evaluate without building. The repository's agents file says builds are CI-only. The plan the notes describe, which this video calls mlnixci, is one continuous integration path, where the same gate that runs in a terminal also runs on every change. Replacing build tools gradually is part of that plan. It is not shown here, and I would not call it done.</p></div>
+<div class="scene" id="s19"><h3><span class="t">9:43</span> A forward-looking induction, labelled as a forecast</h3><p>Here is a small induction, and I will label it as a forecast. In every check in this video, the output is a proof or a refusal. Where a check can be written as facts and rules, a separate program can re-check it. So the build steps that can be written this way are the natural candidates for gradual replacement. That is a forecast. The evidence in this checkout covers the checks, not yet the build steps.</p></div>
+<div class="scene" id="s20"><h3><span class="t">10:10</span> What is proven, and what is planned</h3><p>So, what is proven today: a proof engine, checked by an independent checker, and a gate that refuses contradicting NixOS configurations. The container loop observed and repaired drift on its recorded run. What is planned: teach mode, MLIR-level dialects, headless continuous integration, and gradual replacement of build tools. Each planned item has a name in the notes, and none of them appears as footage here. Thank you.</p></div>
+</details>
+
+<h2 id="limits">What is not in this video</h2>
 <p>MLIR dialects, TrikeShed, mlnix, the headless mlnixci path and teach mode are not in this checkout. They are named in the notes and the D3M record, and the video labels them as referenced or planned, not shown running. The NixOS container results are as recorded in the container README; they were not re-run for the video.</p>
 
 <footer>
-Made from <code>tools/make-primer-movie.py</code>. Footage: <code>docs/movie/footage/</code>.
+Built from <code>tools/make-primer-movie.py</code>. Footage: <code>docs/movie/footage/</code>.
 </footer>
 </main>
 <script>

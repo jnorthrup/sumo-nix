@@ -589,11 +589,12 @@ def build_site():
         title = scene["slide"].get("title", scene["id"])
         chapters.append(f'<li><button type="button" data-t="{t0:.2f}">{mmss(t0)}</button> {html_escape(title)}</li>')
         sections.append(
-            f'<section id="s{i}"><h3><span class="t">{mmss(t0)}</span> {html_escape(title)}</h3>'
-            f'<p>{html_escape(scene["text"])}</p></section>')
+            f'<div class="scene" id="s{i}"><h3><span class="t">{mmss(t0)}</span> {html_escape(title)}</h3>'
+            f'<p>{html_escape(scene["text"])}</p></div>')
 
-    page = PAGE.format(minutes=f"{total/60:.1f}", chapters="\n".join(chapters),
-                       sections="\n".join(sections))
+    page = (PAGE.replace("@@MINUTES@@", f"{total/60:.1f}")
+                .replace("@@CHAPTERS@@", "\n".join(chapters))
+                .replace("@@SECTIONS@@", "\n".join(sections)))
     (ROOT / "docs" / "index.html").write_text(page, encoding="utf-8")
     print(f"wrote docs/index.html and {OUT_DIR / 'nix-sumo-primer.vtt'} ({total/60:.1f} min, {len(SCENES)} chapters)")
 
@@ -606,76 +607,7 @@ def html_escape(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-PAGE = """<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>nix-sumo-primer</title>
-<meta name="description" content="A narrated primer on sumonix: Nix, ontological inference, proofs, and the NixOS gate.">
-<style>
-:root {{ --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; }}
-@media (prefers-color-scheme: light) {{
-  :root:not([data-theme="dark"]) {{ --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; }}
-}}
-:root[data-theme="light"] {{ --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; }}
-:root[data-theme="dark"] {{ --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; }}
-* {{ box-sizing: border-box; }}
-body {{ margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }}
-main {{ max-width: 960px; margin: 0 auto; padding: 16px; }}
-h1 {{ color: var(--green); font-size: clamp(2rem, 6vw, 3rem); margin: 0.6em 0 0.2em; }}
-h2 {{ color: var(--blue); margin-top: 2em; }}
-h3 {{ margin: 0 0 0.3em; font-size: 1.1rem; }}
-h3 .t {{ color: var(--dim); font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; margin-right: 0.5em; }}
-.lede {{ color: var(--dim); }}
-video {{ width: 100%; height: auto; background:#000; border-radius: 8px; display:block; }}
-ol.chapters {{ list-style: none; padding: 0; columns: 2 280px; }}
-ol.chapters li {{ margin: 0 0 0.4em; break-inside: avoid; }}
-button {{ font: inherit; color: var(--blue); background: var(--panel); border: 1px solid var(--dim); border-radius: 6px; padding: 0 6px; cursor: pointer; font-family: ui-monospace, Menlo, monospace; }}
-section {{ background: var(--panel); border-radius: 8px; padding: 12px 16px; margin: 12px 0; }}
-section p {{ margin: 0; }}
-footer {{ color: var(--dim); font-size: 0.9rem; margin: 3em 0 2em; }}
-code {{ font-family: ui-monospace, Menlo, monospace; }}
-</style>
-</head>
-<body>
-<main>
-<h1>nix-sumo-primer</h1>
-<p class="lede">A narrated primer on Nix, ontological inference, proofs, and the NixOS gate, about {minutes} minutes. The narration is a synthetic voice (Kokoro-82M). Every terminal shot is output captured from a command in this repository.</p>
-
-<video controls preload="metadata" src="movie/nix-sumo-primer.mp4" poster="" aria-describedby="about">
-  <track kind="captions" src="movie/nix-sumo-primer.vtt" srclang="en" label="English" default>
-  Your browser cannot play this video. The <a href="movie/nix-sumo-primer.mp4">MP4 is here</a>, and the <a href="movie/nix-sumo-primer.srt">captions</a> and <a href="movie/script.md">script</a> are alongside it.
-</video>
-
-<h2>Chapters</h2>
-<ol class="chapters">
-{chapters}
-</ol>
-
-<h2>Script</h2>
-{sections}
-
-<h2>What is not in this video</h2>
-<p>MLIR dialects, TrikeShed, mlnix, the headless mlnixci path and teach mode are not in this checkout. They are named in the notes and the D3M record, and the video labels them as referenced or planned, not shown running. The NixOS container results are as recorded in the container README; they were not re-run for the video.</p>
-
-<footer>
-Made from <code>tools/make-primer-movie.py</code>. Footage: <code>docs/movie/footage/</code>.
-</footer>
-</main>
-<script>
-document.querySelectorAll('button[data-t]').forEach(function (b) {{
-  b.addEventListener('click', function () {{
-    var v = document.querySelector('video');
-    v.currentTime = parseFloat(b.dataset.t);
-    v.play();
-    v.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
-  }});
-}});
-</script>
-</body>
-</html>
-"""
+PAGE = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>nix-sumo-primer</title>\n<meta name="description" content="A narrated primer on sumonix: Nix, ontological inference, proofs, and the NixOS gate, with the recorded demos and the project\'s docs.">\n<style>\n:root { --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; --line:#30363d; }\n@media (prefers-color-scheme: light) {\n  :root:not([data-theme="dark"]) { --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; --line:#d0d7de; }\n}\n:root[data-theme="light"] { --bg:#f6f8fa; --fg:#1f2328; --dim:#57606a; --green:#1a7f37; --blue:#0969da; --panel:#ffffff; --line:#d0d7de; }\n:root[data-theme="dark"] { --bg:#0e1117; --fg:#e6edf3; --dim:#8b949e; --green:#7ee787; --blue:#79c0ff; --panel:#1b212b; --line:#30363d; }\n* { box-sizing: border-box; }\nhtml { scroll-behavior: smooth; }\nbody { margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }\na { color: var(--blue); }\nnav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }\nnav .in { max-width: 1040px; margin: 0 auto; padding: 8px 16px; display: flex; gap: 16px; flex-wrap: wrap; align-items: baseline; }\nnav .brand { color: var(--green); font-weight: 700; margin-right: auto; font-family: ui-monospace, Menlo, monospace; }\nnav a { text-decoration: none; color: var(--dim); }\nnav a:hover { color: var(--fg); }\nmain { max-width: 1040px; margin: 0 auto; padding: 16px; }\nh1 { color: var(--green); font-size: clamp(2rem, 6vw, 3.2rem); margin: 0.5em 0 0.2em; line-height: 1.1; }\nh2 { color: var(--blue); margin: 2.2em 0 0.5em; scroll-margin-top: 56px; }\nh3 { margin: 0 0 0.3em; font-size: 1.05rem; }\nh3 .t { color: var(--dim); font-family: ui-monospace, Menlo, monospace; font-size: 0.9rem; margin-right: 0.5em; }\n.lede { color: var(--dim); font-size: 1.1rem; max-width: 46em; }\nvideo { width: 100%; height: auto; background:#000; border-radius: 8px; display:block; }\nimg { max-width: 100%; height: auto; border-radius: 8px; border: 1px solid var(--line); display: block; }\nfigure { margin: 0 0 20px; }\nfigcaption { color: var(--dim); font-size: 0.92rem; margin-top: 6px; }\nol.chapters { list-style: none; padding: 0; columns: 2 280px; }\nol.chapters li { margin: 0 0 0.4em; break-inside: avoid; }\nbutton { font: inherit; color: var(--blue); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; cursor: pointer; font-family: ui-monospace, Menlo, monospace; }\n.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }\n.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; }\n.card a.t { font-weight: 600; text-decoration: none; }\n.card p { margin: 4px 0 0; color: var(--dim); font-size: 0.95rem; }\n.scene { background: var(--panel); border-radius: 8px; padding: 12px 16px; margin: 10px 0; }\n.scene p { margin: 0; }\ndetails > summary { cursor: pointer; color: var(--blue); }\nfooter { color: var(--dim); font-size: 0.9rem; margin: 3em 0 2em; border-top: 1px solid var(--line); padding-top: 12px; }\ncode { font-family: ui-monospace, Menlo, monospace; }\n</style>\n</head>\n<body>\n<nav><div class="in">\n<span class="brand">nix-sumo-primer</span>\n<a href="#primer">Primer</a>\n<a href="#chapters">Chapters</a>\n<a href="#run">See it run</a>\n<a href="#read">Read more</a>\n<a href="#script">Script</a>\n<a href="#limits">Limits</a>\n</div></nav>\n<main>\n<section id="primer">\n<h1>nix-sumo-primer</h1>\n<p class="lede">A narrated primer, about @@MINUTES@@ minutes, on Nix, ontological inference, proofs, and the NixOS gate in sumonix. The narration is a synthetic voice (Kokoro-82M). Every terminal shot is output captured from a command in this repository.</p>\n<video controls preload="metadata" src="movie/nix-sumo-primer.mp4" aria-label="nix-sumo-primer, narrated video">\n  <track kind="captions" src="movie/nix-sumo-primer.vtt" srclang="en" label="English" default>\n  Your browser cannot play this video. The <a href="movie/nix-sumo-primer.mp4">MP4 is here</a>, and the <a href="movie/nix-sumo-primer.srt">captions</a> and <a href="movie/script.md">script</a> are alongside it.\n</video>\n</section>\n\n<h2 id="chapters">Chapters</h2>\n<ol class="chapters">\n@@CHAPTERS@@\n</ol>\n\n<h2 id="run">See it run</h2>\n<p class="lede">Recorded from the repository\'s own tools, so the video\'s claims can be checked against the real output.</p>\n<figure>\n  <img src="demo/tour.gif" alt="sumo walkthrough: live facts from the host, the fixture scenario and its proof, the capability atlas, what-if flips, the policy gate refusing the build, an independent proof check, and the dashboard">\n  <figcaption>The tour from <code>tools/tour.sh</code>: facts, a proof, the capability atlas, what-if flips, the gate refusing a build, an independent proof check, and the dashboard.</figcaption>\n</figure>\n<figure>\n  <img src="demo/dashboard.png" alt="The sumo terminal dashboard">\n  <figcaption>The terminal dashboard, rendered by <code>tools/shot.sh</code>.</figcaption>\n</figure>\n<p>Raw asciinema recordings: <a href="demo/tour.cast">tour.cast</a> and <a href="demo/metavisor-tour.cast">metavisor-tour.cast</a>.</p>\n\n<h2 id="read">Read more</h2>\n<div class="grid">\n  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/pick-your-ai-os.md">Pick Your AI OS</a><p>One idea: keep a project\'s knowledge the way NixOS keeps a computer. Declared in files, pinned by hash, checked before it takes effect.</p></div>\n  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/README.md">README</a><p>Quick start, architecture, the CLI cheatsheet, extensions and coverage.</p></div>\n  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/container/README.md">The NixOS container harness</a><p>A real NixOS system under Podman, and what its metavisor scenes verified.</p></div>\n  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/AGENTS.md">AGENTS.md</a><p>How to develop the repo: the two store mechanisms and why they must not be mixed.</p></div>\n  <div class="card"><a class="t" href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/d3m/2026-11-22.md">D3M record, 22 November</a><p>The merge record that mentions mlnix and the five tests that need a nixpkgs channel. Earlier records: <a href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/d3m/2026-11-17.md">17 Nov</a>, <a href="https://github.com/jnorthrup/sumo-nix/blob/master/docs/d3m/2026-11-19.md">19 Nov</a>.</p></div>\n</div>\n\n<h2 id="script">Script</h2>\n<details>\n<summary>Show the full narration, scene by scene</summary>\n@@SECTIONS@@\n</details>\n\n<h2 id="limits">What is not in this video</h2>\n<p>MLIR dialects, TrikeShed, mlnix, the headless mlnixci path and teach mode are not in this checkout. They are named in the notes and the D3M record, and the video labels them as referenced or planned, not shown running. The NixOS container results are as recorded in the container README; they were not re-run for the video.</p>\n\n<footer>\nBuilt from <code>tools/make-primer-movie.py</code>. Footage: <code>docs/movie/footage/</code>.\n</footer>\n</main>\n<script>\ndocument.querySelectorAll(\'button[data-t]\').forEach(function (b) {\n  b.addEventListener(\'click\', function () {\n    var v = document.querySelector(\'video\');\n    v.currentTime = parseFloat(b.dataset.t);\n    v.play();\n    v.scrollIntoView({ behavior: \'smooth\', block: \'center\' });\n  });\n});\n</script>\n</body>\n</html>\n'
 
 
 def main():
