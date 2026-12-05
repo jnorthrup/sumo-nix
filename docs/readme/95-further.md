@@ -12,7 +12,7 @@ additional project records, not alternate descriptions of the system.
 | [`AGENTS.md`](AGENTS.md) | How to develop this repository correctly: store mechanics, Nix best practices, common mistakes. |
 | `nix_sumo.md` (gist) | Original design notes: sections 3.1, 6, 11, 18. |
 | [`spike/demo.sh`](spike/demo.sh) | Capability discovery VM (boots NixOS, runs the reasoner inside). |
-| [`sumo.full/NOTICE.md`](sumo.full/NOTICE.md) | SUMO license (IEEE). |
+| [`sumo.full/NOTICE.md`](sumo.full/NOTICE.md) | SUMO corpus and test provenance, file-specific terms, and citation. |
 
 ### Contributing
 

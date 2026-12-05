@@ -1,5 +1,7 @@
 # sumonix — a semantic OS for NixOS 🦙
 
+**Upstream ontology:** [SUMO (Suggested Upper Merged Ontology)](https://www.ontologyportal.org/) · [upstream repository](https://github.com/ontologyportal/sumo) · [copyright, license, and citation](sumo.full/NOTICE.md). IEEE is the source and copyright owner of the upper ontology in `Merge.kif`; the upstream project credits Articulate Software and Infosys. SUMO is the ontology; sumonix is the separate Nix reasoner.
+
 > **Your configuration already declares the truth. sumonix makes it provable.**
 >
 > Audit-grade reasoning over machines, packages, and organizations — every ground verdict carries a proof that a separate checker can re-run.
