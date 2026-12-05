@@ -1,14 +1,14 @@
 # mlnix eval tests/hf.nix  ->  "ok" or a failed assertion
 # hf/expected.json is hf/oracle.py's output: its own reader and ancestor search over the same three inputs.
 let
-  r = import ../hf/check.nix { merge = ../sumo.full/Merge.kif; midLevel = ../sumo.full/Mid-level-ontology.kif; };
+  r = import ../hf/check.nix { merge = ((import ../pins.nix).merge); midLevel = ((import ../pins.nix).midLevel); };
   exp = builtins.fromJSON (builtins.readFile ../hf/expected.json);
   check = what: ok: if ok then true else throw "failed: ${what}";
   # The checker must be able to say no: each variant changes one line of anchors.kif and must draw one named complaint.
   text = builtins.readFile ../hf/anchors.kif;
   variant = from: to: (import ../hf/check.nix {
-    merge = ../sumo.full/Merge.kif;
-    midLevel = ../sumo.full/Mid-level-ontology.kif;
+    merge = ((import ../pins.nix).merge);
+    midLevel = ((import ../pins.nix).midLevel);
     anchorsText = builtins.replaceStrings [ from ] [ to ] text;
   }).violations;
   first = vs: if vs == [ ] then "none" else builtins.head (builtins.head vs);

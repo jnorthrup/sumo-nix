@@ -1,6 +1,6 @@
 # mlnix eval tests/pyai.nix  ->  "ok" or a failed assertion
 let
-  r = import ../pyai/check.nix { merge = ../sumo.full/Merge.kif; midLevel = ../sumo.full/Mid-level-ontology.kif; };
+  r = import ../pyai/check.nix { merge = ((import ../pins.nix).merge); midLevel = ((import ../pins.nix).midLevel); };
   exp = builtins.fromJSON (builtins.readFile ../pyai/expected.json);
   check = what: ok: if ok then true else throw "failed: ${what}";
 in

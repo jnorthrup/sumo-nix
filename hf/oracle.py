@@ -1,6 +1,6 @@
 """An independent check of anchors.kif against tags.json and the SUMO files: its own KIF reader and its own ancestor search.
 Prints JSON; expected.json is that output, and tests/hf.nix must agree."""
-import json, os, re, sys
+import json, os, re, sys, subprocess
 here = os.path.dirname(os.path.abspath(__file__))
 TOKEN = re.compile(r'[()]|"(?:[^"\\]|\\.)*"|;[^\n]*|[^ \t\r\n()";]+')
 def read(path):
@@ -11,7 +11,9 @@ def read(path):
         elif t == ')': d = stack.pop(); stack[-1].append(d)
         else: stack[-1].append(t)
     return stack[0]
-sumo = read(f'{here}/../sumo.full/Merge.kif') + read(f'{here}/../sumo.full/Mid-level-ontology.kif')
+root = os.path.dirname(here)
+source = subprocess.check_output([root + '/nix-eval.sh', '--raw', '--expr', '(import ./pins.nix).source'], cwd=root, text=True).strip()
+sumo = read(f'{source}/Merge.kif') + read(f'{source}/Mid-level-ontology.kif')
 mine = read(f'{here}/anchors.kif')
 snap = json.load(open(f'{here}/tags.json'))
 sub = lambda fs: [(f[1], f[2]) for f in fs if len(f) == 3 and f[0] == 'subclass' and all(isinstance(a, str) for a in f)]

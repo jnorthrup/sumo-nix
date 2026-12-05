@@ -4,13 +4,13 @@
 # done again in jq (org/expected.jq, org/oracle.jq): kinds, process pages, pages declared generated, standard files each
 # repository has or lacks, copies of those files, and former team names still in use.
 let
-  r = import ../org/check.nix { merge = ../sumo.full/Merge.kif; midLevel = ../sumo.full/Mid-level-ontology.kif; };
+  r = import ../org/check.nix { merge = ((import ../pins.nix).merge); midLevel = ((import ../pins.nix).midLevel); };
   exp = builtins.fromJSON (builtins.readFile ../org/expected.json);
   check = what: ok: if ok then true else throw "failed: ${what}";
 
   # Every class named in (pageAbout CLASS SUMO-CLASS) must be a class of the SUMO files.
   kif = import ../lib/kif.nix { };
-  forms = kif.parse (builtins.readFile ../sumo.full/Merge.kif) ++ kif.parse (builtins.readFile ../sumo.full/Mid-level-ontology.kif);
+  forms = kif.parse (builtins.readFile ((import ../pins.nix).merge)) ++ kif.parse (builtins.readFile ((import ../pins.nix).midLevel));
   onto = import ../sumo.nix { forms = builtins.filter (f: builtins.isList f && f != [ ] && builtins.head f == "subclass" && builtins.length f == 3 && builtins.all builtins.isString f) forms; };
   about = builtins.filter (f: builtins.isList f && f != [ ] && builtins.head f == "pageAbout") (kif.parse (builtins.readFile ../org/taxonomy.kif));
   known = c: onto.parents ? ${c};
@@ -19,8 +19,8 @@ let
   # dated receipt, an evidence file and in the register that documents the renames.
   mk = repo: path: sha: former: { inherit repo path sha former; size = 1; title = null; marks = [ ]; };
   small = import ../org/check.nix {
-    merge = ../sumo.full/Merge.kif;
-    midLevel = ../sumo.full/Mid-level-ontology.kif;
+    merge = ((import ../pins.nix).merge);
+    midLevel = ((import ../pins.nix).midLevel);
     pins = "github\tPUBLIC\tmain\t0000000000000000000000000000000000000000\t1\nwork\tPUBLIC\tmain\t1111111111111111111111111111111111111111\t1\nplay\tPUBLIC\tmain\t2222222222222222222222222222222222222222\t1\n";
     pages = [
       (mk ".github" "CONTRIBUTING.md" "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" [ ])

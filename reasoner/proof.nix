@@ -1,7 +1,7 @@
 # Phase 4 — Proof export: emit a KIF certificate of a derivation.
 #
 #   toProof { ontology ? null ; facts ; rules ; goal
-#           ; ontologies ? [ "sumo.full/Merge.kif" "nix-domain.kif" ] } -> string
+#           ; ontologies ? [ ((import ../pins.nix).mergeUrl) "nix-domain.kif" ] } -> string
 #
 # The certificate carries everything the independent checker (proof-check.nix)
 # needs: the ontologies the engine was given, the rules verbatim with the same
@@ -12,7 +12,7 @@
 #
 # Nothing is shared with the checker beyond the parser (kif.nix).
 # The certificate contains bare facts (without meta) for the independent checker.
-{ ontology ? null, facts, rules, goal, ontologies ? [ "sumo.full/Merge.kif" "nix-domain.kif" ] }:
+{ ontology ? null, facts, rules, goal, ontologies ? [ ((import ../pins.nix).mergeUrl) "nix-domain.kif" ] }:
 let
   kif = import ../lib/kif.nix { };
   inherit (kif) getFact;

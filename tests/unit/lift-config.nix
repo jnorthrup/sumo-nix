@@ -9,7 +9,7 @@ let
   systemForms = kif.parse (builtins.readFile ../../system.kif);
   isRule = f: builtins.isList f && f != [ ] && builtins.head f == "=>";
   ontology = import ../../sumo.nix {
-    forms = kif.parse (builtins.readFile ../../sumo.full/Merge.kif)
+    forms = kif.parse (builtins.readFile ((import ../../pins.nix).merge))
       ++ kif.parse (builtins.readFile ../../nix-domain.kif)
       ++ builtins.filter (f: !(isRule f)) systemForms;
   };

@@ -6,7 +6,7 @@
 git clone https://github.com/autonull/sumonix
 cd sumonix
 
-./run-tests.sh     # 27 tests, eval-only
+./run-tests.sh     # 28 tests, eval-only
 ./demo/run         # five scenes, ~30 seconds, offline facts committed
 ```
 
@@ -14,7 +14,7 @@ There is no install step for the repository checkout: `./bin/sumo` sources
 `tools/env.sh`, points Nix at the repository-local store, and runs
 `nix eval`. `nix develop` puts the packaged `sumo` CLI on `PATH`.
 
-**Requirements:** Nix; enable flakes for `nix develop` and `nix run`.
+**Requirements:** Nix; enable flakes for `nix develop` and `nix run`. The first use of the core ontology fetches two checksum-pinned files from official SUMO; the query test suite and full-corpus benchmarks fetch the pinned official archive. No Git LFS checkout is needed. See [upstream dependency and attribution](sumo.full/NOTICE.md).
 Evaluation needs no root and no daemon. The container demo
 (`./container/run.sh`) additionally needs unprivileged user namespaces; see
 [Metavisor live loop](#metavisor-live-loop).
@@ -49,7 +49,7 @@ Evaluation needs no root and no daemon. The container demo
 ./nix-eval.sh --expr 'import ./tests/default.nix'       # ontology oracle
 ./nix-eval.sh --expr 'import ./tests/proof-check.nix'   # committed proof + tamper tests
 ./nix-eval.sh --expr 'import ./tests/unit/relax.nix'    # one unit suite
-./run-tests.sh                                          # all 27
+./run-tests.sh                                          # all 28
 ```
 
 ### Demo scenes

@@ -1,6 +1,6 @@
 # sumonix — a semantic OS for NixOS 🦙
 
-**Upstream ontology:** [SUMO (Suggested Upper Merged Ontology)](https://www.ontologyportal.org/) · [upstream repository](https://github.com/ontologyportal/sumo) · [copyright, license, and citation](sumo.full/NOTICE.md). IEEE is the source and copyright owner of the upper ontology in `Merge.kif`; the upstream project credits Articulate Software and Infosys. SUMO is the ontology; sumonix is the separate Nix reasoner.
+**Upstream ontology:** [SUMO (Suggested Upper Merged Ontology)](https://www.ontologyportal.org/) · [upstream repository](https://github.com/ontologyportal/sumo) · [copyright, license, and citation](sumo.full/NOTICE.md). IEEE is the source and copyright owner of the upper ontology in `Merge.kif`; the upstream project credits Articulate Software and Infosys. SUMO is the ontology; sumonix is the separate Nix Horn-rule reasoner. SUMO is fetched directly from its official repository as a pinned dependency, never checked into this project.
 
 > **Your configuration already declares the truth. sumonix makes it provable.**
 >
@@ -19,7 +19,7 @@
 | 🔭 **Observe** | Declared config and live state become one source-labeled model; drift and rogue listeners are found, not guessed. |
 | 🧭 **Repair** | Ranked single-option edits, each re-lifted and re-gated before a human applies it. |
 | 🧩 **Extend** | SUMO declaration synthesis, a JSON ⇄ KIF adapter with YAML/TOML schema forms, policy packs, verified transitions, and 28 bootstraps. |
-| ⚡ **Small** | Pure Nix: no daemon, no external solver, no LLM in the reasoning path. 27 tests green; warm runs are near-instant. |
+| ⚡ **Small** | Pure Nix: no daemon, no external solver, no LLM in the reasoning path. 28 tests green; warm runs are near-instant. |
 
 **See the trust anchor in one command:**
 

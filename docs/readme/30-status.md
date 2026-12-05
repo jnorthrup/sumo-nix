@@ -28,7 +28,7 @@
 | Audit pipeline | ✅ | Five stages; `sumo audit --json` |
 | Live drift + resident metavisor | ✅ | `tests/unit/drift.nix`, `tests/unit/metavisor.nix`, D1 container demo |
 
-`./run-tests.sh` reports **27 tests passed**. The test suite is eval-only: it
+`./run-tests.sh` reports **28 tests passed**. The test suite is eval-only: it
 evaluates pinned expressions against the warm local store and never builds a
 derivation.
 

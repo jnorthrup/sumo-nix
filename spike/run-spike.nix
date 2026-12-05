@@ -11,7 +11,7 @@ let
 
   # SUMO + the NIX domain ontology (tests/scenario.nix pattern)
   ontology = import ../sumo.nix {
-    forms = kif.parse (text ../sumo.full/Merge.kif) ++ kif.parse (text ../nix-domain.kif);
+    forms = kif.parse (text ((import ../pins.nix).merge)) ++ kif.parse (text ../nix-domain.kif);
   };
 
   forms = kif.parse (snapshot + "\n" + text ./capability-rules.kif + "\n" + text ./capabilities.kif);
