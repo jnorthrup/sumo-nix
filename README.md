@@ -2,6 +2,8 @@
 
 # sumonix — a semantic OS for NixOS 🦙
 
+**Upstream ontology:** [SUMO (Suggested Upper Merged Ontology)](https://www.ontologyportal.org/) · [upstream repository](https://github.com/ontologyportal/sumo) · [copyright, license, and citation](sumo.full/NOTICE.md). IEEE is the source and copyright owner of the upper ontology in `Merge.kif`; the upstream project credits Articulate Software and Infosys. SUMO is the ontology; sumonix is the separate Nix reasoner.
+
 > **Your configuration already declares the truth. sumonix makes it provable.**
 >
 > Audit-grade reasoning over machines, packages, and organizations — every ground verdict carries a proof that a separate checker can re-run.
@@ -1217,7 +1219,7 @@ additional project records, not alternate descriptions of the system.
 | [`AGENTS.md`](AGENTS.md) | How to develop this repository correctly: store mechanics, Nix best practices, common mistakes. |
 | `nix_sumo.md` (gist) | Original design notes: sections 3.1, 6, 11, 18. |
 | [`spike/demo.sh`](spike/demo.sh) | Capability discovery VM (boots NixOS, runs the reasoner inside). |
-| [`sumo.full/NOTICE.md`](sumo.full/NOTICE.md) | SUMO license (IEEE). |
+| [`sumo.full/NOTICE.md`](sumo.full/NOTICE.md) | SUMO corpus and test provenance, file-specific terms, and citation. |
 
 ### Contributing
 
@@ -1234,18 +1236,18 @@ pattern. The README is generated from `docs/readme/*.md` by
 
 ## License
 
-**LGPL-2.1** — same as Nix and mlnix. `COPYING` is a byte-for-byte copy of
-Nix's `COPYING`.
+The **sumonix project code** is licensed under LGPL-2.1; see [COPYING](COPYING).
+That license does not cover the upstream SUMO corpus or tests.
 
 Some files are copies or snapshots of other projects and keep their terms:
 
-- `sumo.full/` `sumo.tests/` — ontologyportal/sumo (see `sumo.full/NOTICE.md`)
+- `sumo.full/` and `sumo.tests/` — pinned [upstream SUMO](https://github.com/ontologyportal/sumo) data and tests. `Merge.kif` carries its IEEE notice; other files retain their own terms and the applicable upstream notices. See [SUMO attribution and terms](sumo.full/NOTICE.md).
 - `hf/tags.json` — snapshot of Hugging Face's public tag lists
 - `org/pages.json` `pyai/fields.json` — Pick-Your-AI repositories at pinned commits
 
 ## Acknowledgments
 
-- **SUMO** — the Suggested Upper Merged Ontology (ontologyportal/sumo)
+- **SUMO** — [Suggested Upper Merged Ontology](https://www.ontologyportal.org/). Cite Ian Niles and Adam Pease, “Towards a Standard Upper Ontology,” FOIS 2001; see [the upstream credit and notices](sumo.full/NOTICE.md).
 - **mlnix** — the MLIR-based Nix frontend that inspired the dialect stack
 - **TrikeShed** — the pinned corpus and the 13-term spine that showed what *not* to do
 - **Nix** — for being a pure, lazy, typed functional language that can also be a reasoner
