@@ -16,7 +16,7 @@ in {
     repo = lib.mkOption {
       type = lib.types.path;
       default = ../../.;
-      description = "SUMOnix source tree (bin/, lib/, sumo.full/, facts, rules).";
+      description = "SUMOnix source tree (bin/, lib/, facts, rules, and upstream SUMO pins).";
     };
 
     factsFile = lib.mkOption {

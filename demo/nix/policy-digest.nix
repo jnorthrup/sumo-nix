@@ -20,12 +20,12 @@ let
     (serviceState nginx running)
   '';
   ontology = import ../../sumo.nix {
-    forms = kif.parse (text ../../sumo.full/Merge.kif) ++ kif.parse (text ../../nix-domain.kif);
+    forms = kif.parse (text ((import ../../pins.nix).merge)) ++ kif.parse (text ../../nix-domain.kif);
   };
   userRules = builtins.filter (f: builtins.head f == "=>") (kif.parse (text ../../rules.kif));
   rules = userRules
     ++ (import ../../reasoner/ingest.nix { }).rules
-    ++ (import ../../reasoner/synthesize.nix { forms = kif.parse (text ../../sumo.full/Merge.kif); }).rules;
+    ++ (import ../../reasoner/synthesize.nix { forms = kif.parse (text ((import ../../pins.nix).merge)); }).rules;
 
   gate = import ../../policy/build-gate.nix { };
   violation = gate.check {

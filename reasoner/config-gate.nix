@@ -44,13 +44,13 @@ let
     else import ./proof.nix {
       inherit facts rules ontology;
       goal = firstViolation.goal;
-      ontologies = [ "../sumo.full/Merge.kif" "../nix-domain.kif" "../system.kif" ];
+      ontologies = [ ((import ../pins.nix).mergeUrl) "../nix-domain.kif" "../system.kif" ];
     };
   recheck =
     if certificate == null then null
     else import ../proof-check.nix {
       file = builtins.toFile "config-gate-proof.kif" certificate;
-      ontologies = [ ../sumo.full/Merge.kif ../nix-domain.kif ../system.kif ];
+      ontologies = [ ((import ../pins.nix).merge) ../nix-domain.kif ../system.kif ];
     };
   recheckOk = certificate == null || recheck == null || builtins.substring 0 6 recheck == "proof:";
 

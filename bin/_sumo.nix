@@ -48,13 +48,13 @@ let
 
   # SUMO ontology + NIX domain
   ontology = import ../sumo.nix {
-    forms = parse (builtins.readFile ../sumo.full/Merge.kif) ++ parse (builtins.readFile ../nix-domain.kif);
+    forms = parse (builtins.readFile ((import ../pins.nix).merge)) ++ parse (builtins.readFile ../nix-domain.kif);
   };
 
   # User rules + ingested Merge rules + synthesized rules
   userRules = ruleForms;
   ingested = import ../reasoner/ingest.nix { };
-  synthesized = import ../reasoner/synthesize.nix { forms = parse (builtins.readFile ../sumo.full/Merge.kif); };
+  synthesized = import ../reasoner/synthesize.nix { forms = parse (builtins.readFile ((import ../pins.nix).merge)); };
   allRules = userRules ++ ingested.rules ++ synthesized.rules;
 
   # Core datalog engine
@@ -65,7 +65,7 @@ let
   systemForms = parse (builtins.readFile ../system.kif);
   metavisorRules = filter isRule systemForms;
   metavisorOntology = import ../sumo.nix {
-    forms = parse (builtins.readFile ../sumo.full/Merge.kif)
+    forms = parse (builtins.readFile ((import ../pins.nix).merge))
       ++ parse (builtins.readFile ../nix-domain.kif)
       ++ filter (f: !(isRule f)) systemForms;
   };
@@ -462,7 +462,7 @@ in {
           facts = factForms;
           rules = allRules;
           inherit goal;
-          ontologies = [ "sumo.full/Merge.kif" "nix-domain.kif" ];
+          ontologies = [ ((import ../pins.nix).mergeUrl) "nix-domain.kif" ];
         };
       in if json then objToJSON { certificate = cert; } else cert;
 
@@ -519,7 +519,7 @@ in {
         packResult = import ../reasoner/policy-pack.nix {
           packFlake = packFlake;
           systemKif = ../system.kif;
-          baseOntology = ../sumo.full/Merge.kif;
+          baseOntology = ((import ../pins.nix).merge);
         };
       in if json then
         objToJSON { name = packResult.metadata.name; version = packResult.metadata.version; validation = packResult.validation; }

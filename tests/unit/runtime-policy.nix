@@ -7,7 +7,7 @@ let
   systemRules = builtins.filter isRule systemForms;
   systemOntology = builtins.filter (f: !(isRule f)) systemForms;
   ontology = import ../../sumo.nix {
-    forms = kif.parse (builtins.readFile ../../sumo.full/Merge.kif)
+    forms = kif.parse (builtins.readFile ((import ../../pins.nix).merge))
       ++ kif.parse (builtins.readFile ../../nix-domain.kif)
       ++ systemOntology;
   };

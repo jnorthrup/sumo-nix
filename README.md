@@ -2,7 +2,7 @@
 
 # sumonix — a semantic OS for NixOS 🦙
 
-**Upstream ontology:** [SUMO (Suggested Upper Merged Ontology)](https://www.ontologyportal.org/) · [upstream repository](https://github.com/ontologyportal/sumo) · [copyright, license, and citation](sumo.full/NOTICE.md). IEEE is the source and copyright owner of the upper ontology in `Merge.kif`; the upstream project credits Articulate Software and Infosys. SUMO is the ontology; sumonix is the separate Nix reasoner.
+**Upstream ontology:** [SUMO (Suggested Upper Merged Ontology)](https://www.ontologyportal.org/) · [upstream repository](https://github.com/ontologyportal/sumo) · [copyright, license, and citation](sumo.full/NOTICE.md). IEEE is the source and copyright owner of the upper ontology in `Merge.kif`; the upstream project credits Articulate Software and Infosys. SUMO is the ontology; sumonix is the separate Nix Horn-rule reasoner. SUMO is fetched directly from its official repository as a pinned dependency, never checked into this project.
 
 > **Your configuration already declares the truth. sumonix makes it provable.**
 >
@@ -21,7 +21,7 @@
 | 🔭 **Observe** | Declared config and live state become one source-labeled model; drift and rogue listeners are found, not guessed. |
 | 🧭 **Repair** | Ranked single-option edits, each re-lifted and re-gated before a human applies it. |
 | 🧩 **Extend** | SUMO declaration synthesis, a JSON ⇄ KIF adapter with YAML/TOML schema forms, policy packs, verified transitions, and 28 bootstraps. |
-| ⚡ **Small** | Pure Nix: no daemon, no external solver, no LLM in the reasoning path. 27 tests green; warm runs are near-instant. |
+| ⚡ **Small** | Pure Nix: no daemon, no external solver, no LLM in the reasoning path. 28 tests green; warm runs are near-instant. |
 
 **See the trust anchor in one command:**
 
@@ -40,7 +40,7 @@ $ ./nix-eval.sh --expr '(import ./proof-check.nix { file = ./proof.kif; })'
 git clone https://github.com/autonull/sumonix
 cd sumonix
 
-./run-tests.sh     # 27 tests, eval-only
+./run-tests.sh     # 28 tests, eval-only
 ./demo/run         # five scenes, ~30 seconds, offline facts committed
 ```
 
@@ -48,7 +48,7 @@ There is no install step for the repository checkout: `./bin/sumo` sources
 `tools/env.sh`, points Nix at the repository-local store, and runs
 `nix eval`. `nix develop` puts the packaged `sumo` CLI on `PATH`.
 
-**Requirements:** Nix; enable flakes for `nix develop` and `nix run`.
+**Requirements:** Nix; enable flakes for `nix develop` and `nix run`. The first use of the core ontology fetches two checksum-pinned files from official SUMO; the query test suite and full-corpus benchmarks fetch the pinned official archive. No Git LFS checkout is needed. See [upstream dependency and attribution](sumo.full/NOTICE.md).
 Evaluation needs no root and no daemon. The container demo
 (`./container/run.sh`) additionally needs unprivileged user namespaces; see
 [Metavisor live loop](#metavisor-live-loop).
@@ -83,7 +83,7 @@ Evaluation needs no root and no daemon. The container demo
 ./nix-eval.sh --expr 'import ./tests/default.nix'       # ontology oracle
 ./nix-eval.sh --expr 'import ./tests/proof-check.nix'   # committed proof + tamper tests
 ./nix-eval.sh --expr 'import ./tests/unit/relax.nix'    # one unit suite
-./run-tests.sh                                          # all 27
+./run-tests.sh                                          # all 28
 ```
 
 ### Demo scenes
@@ -237,7 +237,7 @@ engine is small and deterministic. The proof is the product.
 | Audit pipeline | ✅ | Five stages; `sumo audit --json` |
 | Live drift + resident metavisor | ✅ | `tests/unit/drift.nix`, `tests/unit/metavisor.nix`, D1 container demo |
 
-`./run-tests.sh` reports **27 tests passed**. The test suite is eval-only: it
+`./run-tests.sh` reports **28 tests passed**. The test suite is eval-only: it
 evaluates pinned expressions against the warm local store and never builds a
 derivation.
 
@@ -1224,7 +1224,7 @@ additional project records, not alternate descriptions of the system.
 ### Contributing
 
 ```bash
-./run-tests.sh              # 27 tests, eval-only
+./run-tests.sh              # 28 tests, eval-only
 ./tools/check-readme.sh     # README drift check
 ./demo/run > /tmp/after.txt # demo byte-identical output
 ```
@@ -1241,7 +1241,7 @@ That license does not cover the upstream SUMO corpus or tests.
 
 Some files are copies or snapshots of other projects and keep their terms:
 
-- `sumo.full/` and `sumo.tests/` — pinned [upstream SUMO](https://github.com/ontologyportal/sumo) data and tests. `Merge.kif` carries its IEEE notice; other files retain their own terms and the applicable upstream notices. See [SUMO attribution and terms](sumo.full/NOTICE.md).
+- `sumo.full/` and `sumo.tests/` — manifests and attribution only. The pinned [upstream SUMO](https://github.com/ontologyportal/sumo) data and tests are downloaded as dependencies. `Merge.kif` carries its IEEE notice; other files retain their own terms and the applicable upstream notices. See [SUMO attribution and terms](sumo.full/NOTICE.md).
 - `hf/tags.json` — snapshot of Hugging Face's public tag lists
 - `org/pages.json` `pyai/fields.json` — Pick-Your-AI repositories at pinned commits
 

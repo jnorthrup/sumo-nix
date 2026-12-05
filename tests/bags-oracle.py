@@ -1,6 +1,6 @@
 """An independent reading of sumo.tests for tests/bags.nix: its own KIF reader, its own categories, and its own list of
 the files that a Horn solver cannot take. Prints JSON; tests/bags.expected.json is that output."""
-import glob, json, os, re
+import json, os, re, subprocess
 root = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 TOKEN = re.compile(r'[()]|"(?:[^"\\]|\\.)*"|;[^\n]*|[^ \t\r\n()";]+')
 
@@ -28,7 +28,11 @@ META = {'note', 'time', 'category', 'minLang', 'maxLang', 'query', 'answer'}
 PLAIN = {'not', 'exists', 'forall', 'or', 'and', '=>', '<=>', 'equal'}
 BEYOND = {'<=>', 'forall', 'or', 'holdsDuring', 'modalAttribute', 'knows', 'believes', 'desires'}
 out = {'categories': {}, 'unsupported': [], 'tq': 0, 'kb': 0}
-for path in sorted(glob.glob(root + '/sumo.tests/*.kif.tq')):
+source = subprocess.check_output([root + '/nix-eval.sh', '--raw', '--expr', '(import ./pins.nix).source'], cwd=root, text=True).strip()
+with open(root + '/sumo.tests/PINS') as manifest:
+    names = sorted(row.split()[1] for row in manifest if row.strip() and not row.startswith('#') and row.rstrip().endswith('.kif.tq'))
+for name in names:
+    path = os.path.join(source, 'tests', name)
     name = os.path.basename(path)
     forms = read(open(path, encoding='latin-1').read())
     head = lambda f: f[0] if isinstance(f, list) and f and isinstance(f[0], str) else ''

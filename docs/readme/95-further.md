@@ -17,7 +17,7 @@ additional project records, not alternate descriptions of the system.
 ### Contributing
 
 ```bash
-./run-tests.sh              # 27 tests, eval-only
+./run-tests.sh              # 28 tests, eval-only
 ./tools/check-readme.sh     # README drift check
 ./demo/run > /tmp/after.txt # demo byte-identical output
 ```

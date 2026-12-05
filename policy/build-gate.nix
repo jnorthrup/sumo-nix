@@ -64,8 +64,8 @@ let
       '';
       cveRules = (builtins.filter (f: builtins.head f == "=>") (kif.parse (text ./../rules.kif)))
         ++ (import ../reasoner/ingest.nix { }).rules
-        ++ (import ../reasoner/synthesize.nix { forms = kif.parse (text ../sumo.full/Merge.kif); }).rules;
-      mergeForms = kif.parse (text ../sumo.full/Merge.kif);
+        ++ (import ../reasoner/synthesize.nix { forms = kif.parse (text ((import ../pins.nix).merge)); }).rules;
+      mergeForms = kif.parse (text ((import ../pins.nix).merge));
       nixDomain = kif.parse (text ../nix-domain.kif);
       ontology = import ../sumo.nix { forms = mergeForms ++ nixDomain; };
     in

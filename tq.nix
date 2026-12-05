@@ -1,7 +1,7 @@
 # Runs the test files of SUMO's tests/ directory (*.kif.tq) on the Horn solver.
 #
 #   tq = import ./tq.nix { ontology = [ forms of Merge.kif ... ]; }
-#   tq.read ./sumo.tests/SP01.kif.tq   ->  { name, note, category, minLang, time, facts, rules, query, answer, needs }
+#   tq.read (import ./pins.nix).tests."SP01.kif.tq"   ->  { name, note, category, minLang, time, facts, rules, query, answer, needs }
 #   tq.run  (tq.read file)             ->  { verdict, ... }
 #
 # A .tq file holds KIF facts and rules, a (query F) and an (answer A). The verdicts are:

@@ -138,7 +138,7 @@ let
   ontology' =
     if ontology != null then ontology
     else import ../sumo.nix {
-      forms = parse (builtins.readFile ../sumo.full/Merge.kif)
+      forms = parse (builtins.readFile ((import ../pins.nix).merge))
         ++ parse (builtins.readFile ../nix-domain.kif)
         ++ systemOntology;
     };

@@ -19,7 +19,7 @@
 #   5. the consequent, under the same bindings, must be exactly the step's fact.
 # Every fact in the universe must be an axiom or a step conclusion, and the goal
 # must name a step proving it.
-{ file ? ./proof.kif, ontologies ? [ ./sumo.full/Merge.kif ./nix-domain.kif ] }:
+{ file ? ./proof.kif, ontologies ? [ ((import ./pins.nix).merge) ./nix-domain.kif ] }:
 let
   kif = import ./kif.nix;
   forms = kif.parse (builtins.readFile file);

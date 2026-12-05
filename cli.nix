@@ -1,15 +1,16 @@
 # The commands of bin/sumo-nix. cli.nix ROOT [ "command" "arg" ... ] -> the text to print.
 root: args:
 let
+  pins = import (root + "/pins.nix");
   b = import ./bags.nix { inherit root; };
   kif = import ./kif.nix;
   cmd = if args == [ ] then "help" else builtins.head args;
   rest = if args == [ ] then [ ] else builtins.tail args;
-  tq = import ./tq.nix { ontology = kif.parse (builtins.readFile (root + "/sumo.full/Merge.kif")); };
+  tq = import ./tq.nix { ontology = kif.parse (builtins.readFile pins.merge); };
   runBags = names:
     let
       p = b.compose (if names == [ ] then [ "tests-all" ] else names);
-      rs = map (f: tq.run (tq.read (root + "/sumo.tests/${f}"))) p.tests;
+      rs = map (f: tq.run (tq.read pins.tests.${f})) p.tests;
       count = v: builtins.length (builtins.filter (r: r.verdict == v) rs);
       line = r: "  ${r.verdict}  ${r.name}" + (if r ? why then "  (" + builtins.concatStringsSep "; " r.why + ")" else "");
     in builtins.concatStringsSep "\n" (map line rs ++ [ "" "pass ${toString (count "pass")}, open ${toString (count "open")}, fail ${toString (count "fail")}, unsupported ${toString (count "unsupported")} of ${toString (builtins.length rs)}" ]) + "\n";

@@ -10,6 +10,13 @@
 
 ## Provenance and reproducible retrieval
 
-The corpus files listed in [PINS](PINS), and the upstream test inputs listed in [sumo.tests/PINS](../sumo.tests/PINS), are byte-for-byte snapshots of [ontologyportal/sumo at `25bb366fdffd8769e741d2e22f215c2785bddce1`](https://github.com/ontologyportal/sumo/tree/25bb366fdffd8769e741d2e22f215c2785bddce1). The manifests record the SHA-256 of each upstream file. The tests come from upstream's `tests/` directory.
+`sumo.full/` and `sumo.tests/` hold only project-side manifests and notices, not the ontology or test payloads. [pins.nix](../pins.nix) fetches from the official `ontologyportal/sumo` repository. The normal CLI loads the two core files directly with SHA-256 checks; bulk workflows use the hash-pinned official source archive. Both pin [revision `25bb366fdffd8769e741d2e22f215c2785bddce1`](https://github.com/ontologyportal/sumo/tree/25bb366fdffd8769e741d2e22f215c2785bddce1). [Corpus PINS](PINS) and [test PINS](../sumo.tests/PINS) record the selected paths, byte hashes and benchmark order.
 
-The corpus snapshots in `sumo.full/` are stored with Git LFS; the tests in `sumo.tests/` are tracked directly in Git. For the default runtime corpus, [pins.nix](../pins.nix) uses a local file only if it matches its pinned SHA-256; otherwise it downloads the file directly from the official repository at the pinned revision and checks its hash. The pin is for reproducible proofs; advance it against upstream and verify the corpus and proof fixtures together rather than maintaining an independent ontology fork.
+To locate the pinned tree for native tools, run `./nix-eval.sh --raw --expr '(import ./pins.nix).source'` from the repository root. To inspect the latest upstream source without changing any benchmark input:
+
+```sh
+rev=$(git ls-remote --exit-code https://github.com/ontologyportal/sumo.git HEAD | cut -f1)
+test -n "$rev" && ./nix-eval.sh --raw --expr "toString (builtins.fetchTarball \"https://codeload.github.com/ontologyportal/sumo/tar.gz/$rev\")"
+```
+
+To update the default dependency, update `ref` and the unpacked archive hash in `pins.nix`, update the file hash manifests from that same upstream tree, and re-run the proof and query suites before committing the pin. Do not silently move a reproducible benchmark to a floating branch or edit the downloaded ontology locally.

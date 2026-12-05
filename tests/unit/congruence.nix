@@ -19,7 +19,7 @@ let
     (providesCapability b "cap2")
   '';
 
-  sumoForms = kif.parse (text ../../sumo.full/Merge.kif);
+  sumoForms = kif.parse (text ((import ../../pins.nix).merge));
   nixDomainForms = kif.parse (text ../../nix-domain.kif);
   allForms = sumoForms ++ nixDomainForms;
 

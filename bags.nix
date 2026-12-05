@@ -6,19 +6,17 @@
 #   b.compose [ "military" "tests-spatial" ]     -> a plan, or the reason there is none
 #
 # Two kinds of bag, both read from the files of ontologyportal/sumo that this repository pins:
-#   macro sets  groups of the knowledge-base files of ./sumo.full (a bag is a list of files to load together)
-#   test bags   groups of the test files of ./sumo.tests, by the category the file declares
+#   macro sets  groups of the knowledge-base files from the upstream corpus (a bag is a list of files to load together)
+#   test bags   groups of the test files from upstream tests, by the category the file declares
 # A bag may need other bags. `compose` adds what is needed, in order, and says what it added.
 { root ? ./. }:
 let
   inherit (builtins) attrNames concatLists concatStringsSep elem filter foldl' head length listToAttrs map
     readFile sort lessThan genericClosure substring stringLength;
 
-  pinned = dir:
-    map (l: (builtins.filter builtins.isString (builtins.split " +" l)))
-      (filter (l: l != "" && substring 0 1 l != "#") (filter builtins.isString (builtins.split "\n" (readFile (root + "/${dir}/PINS")))));
-  kbFiles = map (x: builtins.elemAt x 1) (pinned "sumo.full");
-  tqFiles = map (x: builtins.elemAt x 1) (filter (x: builtins.match ".*\\.kif\\.tq" (builtins.elemAt x 1) != null) (pinned "sumo.tests"));
+  pins = import (root + "/pins.nix");
+  kbFiles = pins.corpusNames;
+  tqFiles = filter (f: builtins.match ".*\\.kif\\.tq" f != null) pins.testNames;
 
   # Macro sets. `other` is every pinned file no other set names, so the sets partition the corpus.
   named = {
@@ -81,9 +79,9 @@ let
     };
   };
 
-  # Test bags: the files of ./sumo.tests that declare a category, grouped by it. The rest go in `tests-all`.
+  # Test bags: the files from upstream tests that declare a category, grouped by it. The rest go in `tests-all`.
   categoryOf = f:
-    let m = builtins.match ".*\\(category +([a-z]+)\\).*" (builtins.replaceStrings [ "\n" ] [ " " ] (readFile (root + "/sumo.tests/${f}")));
+    let m = builtins.match ".*\\(category +([a-z]+)\\).*" (builtins.replaceStrings [ "\n" ] [ " " ] (readFile pins.tests.${f}));
     in if m == null then null else head m;
   cats = listToAttrs (map (f: { name = f; value = categoryOf f; }) tqFiles);
   catNames = sort lessThan (builtins.attrNames (listToAttrs (map (c: { name = c; value = 1; }) (filter (c: c != null) (builtins.attrValues cats)))));
@@ -101,7 +99,7 @@ let
       catNames)
     // {
       tests-all = {
-        doc = "Every test file of ./sumo.tests, including those that declare no category.";
+        doc = "Every pinned upstream query test, including those that declare no category.";
         files = [ ];
         tests = tqFiles;
         needs = [ "core" ];
@@ -131,7 +129,7 @@ rec {
   # compose [ names ] -> { bags, added, files, tests, load }
   #   bags   all bags of the plan, needs first
   #   added  the bags that were not asked for but are needed
-  #   files  the knowledge-base files to load, in order (the paths under ./sumo.full)
+  #   files  the knowledge-base files to load, in order (the paths relative to upstream SUMO)
   #   tests  the test files to run
   compose = asked:
     let
@@ -143,7 +141,7 @@ rec {
       added = filter (n: !(elem n asked)) all;
       inherit files;
       tests = tests';
-      load = map (f: root + "/sumo.full/${f}") files;
+      load = map (f: pins.corpus.${f}) files;
     };
 
   # Which bags can join the plan without bringing anything new: those whose needs the plan already has.
@@ -187,7 +185,7 @@ rec {
     tq = ''
       Running the SUMO test files.
 
-      Each file of sumo.tests ends in .kif.tq: facts, rules, a (query F), and an (answer yes|no). tq.nix reads the file and
+      Each selected upstream query test ends in .kif.tq: facts, rules, a (query F), and an (answer yes|no). tq.nix reads the file and
       runs it on the Horn solver, with the class, relation and domain axioms of Merge.kif loaded.
 
         pass         the solver and the answer agree

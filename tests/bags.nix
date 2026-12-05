@@ -2,8 +2,9 @@
 # bags.expected.json is bags-oracle.py's output (its own reader, its own categories, its own list of non-Horn files).
 let
   root = ../.;
+  pins = import ../pins.nix;
   b = import ../bags.nix { inherit root; };
-  tq = import ../tq.nix { ontology = (import ../lib/kif.nix { }).parse (builtins.readFile ../sumo.full/Merge.kif); };
+  tq = import ../tq.nix { ontology = (import ../lib/kif.nix { }).parse (builtins.readFile pins.merge); };
   exp = builtins.fromJSON (builtins.readFile ./bags.expected.json);
   inherit (builtins) all any attrNames elem filter length;
   sort = builtins.sort builtins.lessThan;
@@ -11,7 +12,7 @@ let
   macro = filter (n: b.bags.${n}.files != [ ]) b.names;
   allFiles = builtins.concatLists (map (n: b.bags.${n}.files) macro);
   dups = filter (f: length (filter (g: g == f) allFiles) > 1) allFiles;
-  results = map (f: tq.run (tq.read (../sumo.tests + "/${f}"))) b.bags.tests-all.tests;
+  results = map (f: tq.run (tq.read pins.tests.${f})) b.bags.tests-all.tests;
   verdict = v: filter (r: r.verdict == v) results;
   p = b.compose [ "military" "tests-spatial" ];
   flat = builtins.replaceStrings [ "\n" ] [ " " ];
@@ -20,7 +21,7 @@ in
 if builtins.all (x: x) [
   (check "the macro sets cover the pinned corpus: ${toString (length allFiles)} of ${toString exp.kb}" (length allFiles == exp.kb))
   (check "no file is in two macro sets" (dups == [ ]))
-  (check "every file of a macro set exists" (all (f: builtins.pathExists (../sumo.full + "/${f}")) allFiles))
+  (check "every file of a macro set exists" (all (f: builtins.pathExists pins.corpus.${f}) allFiles))
   (check "test bag sizes follow the declared categories"
     (length b.bags.tests-general.tests == exp.categories.general && length b.bags.tests-spatial.tests == exp.categories.spatial
       && length b.bags.tests-modal.tests == exp.categories.modal && length b.bags.tests-all.tests == exp.tq))

@@ -32,7 +32,7 @@ let
   systemOntology = filter (f: !(isRule f)) systemForms;
 
   ontology = import ../sumo.nix {
-    forms = parse (readFile ../sumo.full/Merge.kif)
+    forms = parse (readFile ((import ../pins.nix).merge))
       ++ parse (readFile ../nix-domain.kif)
       ++ systemOntology;
   };

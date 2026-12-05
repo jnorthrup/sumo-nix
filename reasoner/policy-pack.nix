@@ -1,6 +1,6 @@
 # reasoner/policy-pack.nix — Policy Pack Loader
 #
-#   policy-pack { packFlake, systemKif ? ../system.kif, baseOntology ? ../sumo.full/Merge.kif } ->
+#   policy-pack { packFlake, systemKif ? ../system.kif, baseOntology ? (import ../pins.nix).merge } ->
 #     { rules, schema, ontology, metadata }
 #
 # Policy pack = flake input with:
@@ -9,7 +9,7 @@
 #   ontology.kif   — additional SUMO types
 #   metadata.json  — { name, version, description, depends: [] }
 
-{ packFlake, systemKif ? ../system.kif, baseOntology ? ../sumo.full/Merge.kif }:
+{ packFlake, systemKif ? ../system.kif, baseOntology ? ((import ../pins.nix).merge) }:
 let
   kif = import ../lib/kif.nix { };
   inherit (kif) headOf;

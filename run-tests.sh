@@ -6,6 +6,7 @@ cd "$(dirname "$0")"
 source "./tools/env.sh"
 
 tests=(
+  tests/upstream-corpus.nix
   tests/default.nix
   tests/rules.nix
   tests/ingest-smoke.nix
